@@ -5,3 +5,4 @@
 export type { ContributionCalendar, ContributionDay } from "./calendar";
 export { layoutTown } from "./layout";
 export type { BuildingTier, Plot, PlotContent, Road, TownLayout } from "./layout";
+export { renderTownSvg } from "./render";
