@@ -98,3 +98,70 @@ describe("layoutTown: what stands on each Plot", () => {
     expect(layout.plots.every((p) => p.content.kind === "grass")).toBe(true);
   });
 });
+
+describe("layoutTown: Roads and variety", () => {
+  const overlaps = (
+    a: { x: number; y: number; width: number; height: number },
+    b: { x: number; y: number; width: number; height: number },
+  ) =>
+    a.x < b.x + b.width &&
+    b.x < a.x + a.width &&
+    a.y < b.y + b.height &&
+    b.y < a.y + a.height;
+
+  test("runs Roads between groups of weeks, never across a Plot", () => {
+    const layout = layoutTown(calendarFrom(START_WEDNESDAY, Array(365).fill(4)));
+
+    expect(layout.roads.length).toBeGreaterThan(0);
+    const plotSize = layout.plotSize;
+    for (const road of layout.roads) {
+      for (const plot of layout.plots) {
+        expect(
+          overlaps(road, { x: plot.x, y: plot.y, width: plotSize, height: plotSize }),
+        ).toBe(false);
+      }
+    }
+    // Some neighbouring weeks are split by a Road: a wider gap between columns.
+    const xs = [...new Set(layout.plots.map((p) => p.x))].sort((a, b) => a - b);
+    const gaps = new Set(xs.slice(1).map((x, i) => x - xs[i]));
+    expect(gaps.size).toBe(2);
+  });
+
+  test("keeps every Plot and Road inside the Town", () => {
+    const layout = layoutTown(calendarFrom(START_WEDNESDAY, Array(365).fill(0)));
+    const rects = [
+      ...layout.roads,
+      ...layout.plots.map((p) => ({ x: p.x, y: p.y, width: layout.plotSize, height: layout.plotSize })),
+    ];
+    for (const r of rects) {
+      expect(r.x).toBeGreaterThanOrEqual(0);
+      expect(r.y).toBeGreaterThanOrEqual(0);
+      expect(r.x + r.width).toBeLessThanOrEqual(layout.width);
+      expect(r.y + r.height).toBeLessThanOrEqual(layout.height);
+    }
+  });
+
+  test("varies Plots of the same kind, and some Grass Plots carry a tree", () => {
+    const buildings = layoutTown(calendarFrom(START_WEDNESDAY, Array(120).fill(4)));
+    const grass = layoutTown(calendarFrom(START_WEDNESDAY, Array(120).fill(0)));
+
+    expect(new Set(buildings.plots.map((p) => p.variant)).size).toBeGreaterThan(1);
+    const trees = grass.plots.filter((p) => p.content.kind === "grass" && p.content.tree);
+    expect(trees.length).toBeGreaterThan(0);
+    expect(trees.length).toBeLessThan(grass.plots.length);
+  });
+
+  test("picks each Plot's variety from its date alone, so the same day always looks the same", () => {
+    const a = layoutTown(calendarFrom(START_WEDNESDAY, Array(30).fill(0)));
+    const b = layoutTown(calendarFrom(START_WEDNESDAY, Array(30).fill(0)));
+    expect(b).toEqual(a);
+
+    // The same date keeps its variant inside a different calendar.
+    const longer = layoutTown(calendarFrom("2025-12-01", Array(60).fill(0)));
+    for (const plot of a.plots) {
+      const same = longer.plots.find((p) => p.date === plot.date);
+      expect(same?.variant).toBe(plot.variant);
+      expect(same?.content).toEqual(plot.content);
+    }
+  });
+});
