@@ -18,21 +18,18 @@ const IMAGE_HEADERS: Readonly<Record<string, string>> = {
 };
 
 /**
- * How long CDNs and Camo may keep each error picture (ADR-0006): a passing
- * problem is never cached, so the README recovers as soon as GitHub does.
+ * Each error picture's message, and how long CDNs and Camo may keep it
+ * (ADR-0006): a passing problem is never cached, so the README recovers as
+ * soon as GitHub does.
  */
-const ERROR_CACHE_CONTROL: Record<ContributionFailureReason, string> = {
-  "invalid-username": "public, max-age=300",
-  "not-found": "public, max-age=300",
-  "rate-limited": "no-store",
-  "upstream-error": "no-store",
-};
-
-const ERROR_MESSAGE: Record<ContributionFailureReason, (t: Dictionary) => string> = {
-  "invalid-username": (t) => t.townImage.invalidUsername,
-  "not-found": (t) => t.townImage.notFound,
-  "rate-limited": (t) => t.townImage.rateLimited,
-  "upstream-error": (t) => t.townImage.upstream,
+const ERRORS: Record<
+  ContributionFailureReason,
+  { readonly message: (t: Dictionary) => string; readonly cacheControl: string }
+> = {
+  "invalid-username": { message: (t) => t.townImage.invalidUsername, cacheControl: "public, max-age=300" },
+  "not-found": { message: (t) => t.townImage.notFound, cacheControl: "public, max-age=300" },
+  "rate-limited": { message: (t) => t.townImage.rateLimited, cacheControl: "no-store" },
+  "upstream-error": { message: (t) => t.townImage.upstream, cacheControl: "no-store" },
 };
 
 /**
@@ -43,16 +40,17 @@ const ERROR_MESSAGE: Record<ContributionFailureReason, (t: Dictionary) => string
  */
 export async function GET(_request: Request, { params }: RouteContext<"/u/[username]/town.svg">) {
   // The route param arrives percent-encoded (`@octocat` as `%40octocat`).
-  // A malformed encoding never gets here: Next's router answers 400 first.
+  // A malformed encoding never gets here: Next's router answers 500 first.
   const username = decodeURIComponent((await params).username);
   const result = await calendarFor(username);
 
   if (!result.ok) {
+    const error = ERRORS[result.reason];
     const t = getDictionary(await getLocale());
-    return new Response(renderErrorPicture(ERROR_MESSAGE[result.reason](t)), {
+    return new Response(renderErrorPicture(error.message(t)), {
       headers: {
         ...IMAGE_HEADERS,
-        "Cache-Control": ERROR_CACHE_CONTROL[result.reason],
+        "Cache-Control": error.cacheControl,
         // The message follows the reader's Locale; the Town has no text.
         Vary: "Accept-Language, Cookie",
         "X-Commit-Town-Error": result.reason,

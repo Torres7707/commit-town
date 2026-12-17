@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { createFakeContributionSource } from "@/lib/contributions";
 import rateLimited from "@/lib/contributions/fixtures/github/rate-limited.json";
 import torvalds from "@/lib/contributions/fixtures/github/user-torvalds.json";
+import notFound from "@/lib/contributions/fixtures/github/user-not-found.json";
 import { en } from "@/lib/i18n/en";
 import { setRequest } from "@/lib/i18n/test-request";
 import { zh } from "@/lib/i18n/zh";
@@ -172,12 +173,18 @@ describe("Town Image /u/[username]/town.svg", () => {
       expectNoToken(response, body);
     });
 
-    test("keeps the token out of an error picture too", async () => {
-      useGitHubAnswering(rateLimited);
+    test.each([
+      ["octo_cat", "invalid-username", torvalds],
+      ["torvalds", "not-found", notFound],
+      ["torvalds", "rate-limited", rateLimited],
+      ["torvalds", "upstream-error", { data: null }],
+    ])("keeps the token out of the error picture for %s when the reason is %s", async (username, reason, answer) => {
+      useGitHubAnswering(answer);
 
-      const { response, body } = await getTownImage("torvalds");
+      const { response, body } = await getTownImage(username);
 
-      expect(response.headers.get("x-commit-town-error")).toBe("rate-limited");
+      expect(response.headers.get("x-commit-town-error")).toBe(reason);
+      expectSafeSvg(body);
       expectNoToken(response, body);
     });
   });
