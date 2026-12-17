@@ -18,7 +18,16 @@ export type Plot = {
   /** Top-left corner in Town pixels. */
   readonly x: number;
   readonly y: number;
+  readonly content: PlotContent;
 };
+
+/** The size class of a Building, from a small cottage (1) to the landmark (5). */
+export type BuildingTier = 1 | 2 | 3 | 4 | 5;
+
+/** What stands on a Plot: grass (maybe with a tree) or a Building. */
+export type PlotContent =
+  | { readonly kind: "grass" }
+  | { readonly kind: "building"; readonly tier: BuildingTier };
 
 /** Where every Plot, Building, tree and Road sits in the Town, before it is drawn. */
 export type TownLayout = {
@@ -53,6 +62,7 @@ export function layoutTown(calendar: ContributionCalendar): TownLayout {
       weekday,
       x: MARGIN + week * PLOT_SIZE,
       y: MARGIN + weekday * PLOT_SIZE,
+      content: { kind: "grass" },
     };
   });
 

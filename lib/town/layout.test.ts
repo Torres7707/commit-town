@@ -47,3 +47,54 @@ describe("layoutTown", () => {
     }
   });
 });
+
+describe("layoutTown: what stands on each Plot", () => {
+  // Spec #1: 0 → Grass Plot; 1–2 → tier 1; 3–5 → 2; 6–9 → 3; 10–19 → 4; 20+ → 5.
+  const boundaries: ReadonlyArray<[count: number, tier: number | null]> = [
+    [0, null],
+    [1, 1],
+    [2, 1],
+    [3, 2],
+    [5, 2],
+    [6, 3],
+    [9, 3],
+    [10, 4],
+    [19, 4],
+    [20, 5],
+    [1000, 5],
+  ];
+
+  const tierOf = (count: number) => {
+    const [plot] = layoutTown(calendarFrom(START_WEDNESDAY, [count])).plots;
+    return plot.content.kind === "building" ? plot.content.tier : null;
+  };
+
+  test.each(boundaries)("a day with %i contributions gets tier %s", (count, tier) => {
+    expect(tierOf(count)).toBe(tier);
+  });
+
+  test("a Plot is a Grass Plot exactly when its Contribution Count is 0", () => {
+    const counts = [0, 3, 0, 0, 1, 25, 0, 7];
+    const layout = layoutTown(calendarFrom(START_WEDNESDAY, counts));
+
+    expect(layout.plots.map((p) => p.content.kind)).toEqual(
+      counts.map((c) => (c === 0 ? "grass" : "building")),
+    );
+  });
+
+  test("a busier day never gets a lower Building Tier than a quieter one", () => {
+    let previous = 0;
+    for (let count = 0; count <= 60; count++) {
+      const tier = tierOf(count) ?? 0;
+      expect(tier).toBeGreaterThanOrEqual(previous);
+      previous = tier;
+    }
+  });
+
+  test("an all-zero calendar gives an all-grass Town", () => {
+    const layout = layoutTown(calendarFrom(START_WEDNESDAY, Array(365).fill(0)));
+
+    expect(layout.plots).toHaveLength(365);
+    expect(layout.plots.every((p) => p.content.kind === "grass")).toBe(true);
+  });
+});
