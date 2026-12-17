@@ -2,22 +2,38 @@
 export type BuildingTier = 1 | 2 | 3 | 4 | 5;
 
 /**
- * The Building Tier table, the one place the thresholds live (spec #1).
- * Read top-down: the first row whose `min` the Contribution Count reaches wins.
- * Counts below the last row's `min` (that is, 0) give a Grass Plot.
+ * The Building Tier of every Contribution Count in one Contribution Calendar,
+ * in the same order, or `null` for a Grass Plot (a count of 0). The one place
+ * the tier rule lives (ADR-0005).
+ *
+ * Each day is ranked among the calendar's n days with a count above zero: with
+ * `below` of them lower and `equal` of them the same, its midrank percentile is
+ * (below + equal / 2) / n and its tier is 1 + floor(5 × percentile), capped at
+ * 5. The sum is done in integers so no float rounding moves a day across a tier.
  */
-export const BUILDING_TIER_THRESHOLDS: ReadonlyArray<{
-  readonly min: number;
-  readonly tier: BuildingTier;
-}> = [
-  { min: 20, tier: 5 },
-  { min: 10, tier: 4 },
-  { min: 6, tier: 3 },
-  { min: 3, tier: 2 },
-  { min: 1, tier: 1 },
-];
+export function buildingTiersOf(counts: readonly number[]): (BuildingTier | null)[] {
+  const active = counts.filter((count) => count > 0).sort((a, b) => a - b);
+  const n = active.length;
 
-/** The Building Tier for a Contribution Count, or `null` for a Grass Plot. */
-export function buildingTierFor(count: number): BuildingTier | null {
-  return BUILDING_TIER_THRESHOLDS.find((row) => count >= row.min)?.tier ?? null;
+  // Sorted ascending, a count's first index is how many days are below it.
+  const tierOf = new Map<number, BuildingTier>();
+  for (let start = 0; start < n; ) {
+    let end = start;
+    while (end < n && active[end] === active[start]) end++;
+    const below = start;
+    const equal = end - start;
+    tierOf.set(active[start], toTier(Math.floor((5 * (2 * below + equal)) / (2 * n))));
+    start = end;
+  }
+
+  return counts.map((count) => tierOf.get(count) ?? null);
+}
+
+/** The tier for 0..4 fifths of the way up, keeping 5 for anything above. */
+function toTier(fifths: number): BuildingTier {
+  if (fifths <= 0) return 1;
+  if (fifths === 1) return 2;
+  if (fifths === 2) return 3;
+  if (fifths === 3) return 4;
+  return 5;
 }

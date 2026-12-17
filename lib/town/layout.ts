@@ -1,6 +1,6 @@
 import type { ContributionCalendar } from "./calendar";
 import { seedFrom } from "./seed";
-import { buildingTierFor, type BuildingTier } from "./tiers";
+import { buildingTiersOf, type BuildingTier } from "./tiers";
 
 /** Side of one Plot, in Town pixels. */
 const PLOT_SIZE = 16;
@@ -72,7 +72,10 @@ export function layoutTown(calendar: ContributionCalendar): TownLayout {
   const first = utcMidnight(days[0].date);
   const firstSunday = first - new Date(first).getUTCDay() * DAY_MS;
 
-  const plots = days.map((day): Plot => {
+  // A day's tier depends on every other day of the calendar (ADR-0005).
+  const tiers = buildingTiersOf(days.map((day) => day.count));
+
+  const plots = days.map((day, i): Plot => {
     const time = utcMidnight(day.date);
     const week = Math.floor((time - firstSunday) / (7 * DAY_MS));
     const weekday = new Date(time).getUTCDay();
@@ -84,7 +87,7 @@ export function layoutTown(calendar: ContributionCalendar): TownLayout {
       weekday,
       x: columnX(week),
       y: MARGIN + weekday * PLOT_SIZE,
-      content: contentFor(day.count, seed),
+      content: contentFor(tiers[i], seed),
       variant: seed % VARIANTS,
     };
   });
@@ -126,8 +129,7 @@ function columnX(week: number): number {
   return MARGIN + week * PLOT_SIZE + Math.floor(week / WEEKS_PER_GROUP) * ROAD_WIDTH;
 }
 
-function contentFor(count: number, seed: number): PlotContent {
-  const tier = buildingTierFor(count);
+function contentFor(tier: BuildingTier | null, seed: number): PlotContent {
   if (tier === null) {
     // About one Grass Plot in three grows a tree.
     return { kind: "grass", tree: (seed >>> 8) % 3 === 0 };
