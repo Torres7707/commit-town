@@ -98,7 +98,7 @@ describe("layoutTown: what stands on each Plot", () => {
     }
   });
 
-  test.each([1, 30])("a flat calendar where every active day has %i contributions is all tier 3", (count) => {
+  test.each([1, 30])("a flat calendar where every non-zero day has %i contributions is all tier 3", (count) => {
     const counts = Array.from({ length: 60 }, (_, i) => (i % 3 === 0 ? 0 : count));
     const tiers = tiersOf(counts).filter((tier) => tier !== null);
 
@@ -106,7 +106,7 @@ describe("layoutTown: what stands on each Plot", () => {
     expect(new Set(tiers)).toEqual(new Set([3]));
   });
 
-  test.each([1, 1000])("a calendar whose only active day has %i contributions gives that Building tier 3", (count) => {
+  test.each([1, 1000])("a calendar whose only non-zero day has %i contributions gives that Building tier 3", (count) => {
     const counts = Array(30).fill(0);
     counts[17] = count;
     expect(tiersOf(counts)[17]).toBe(3);
@@ -120,18 +120,18 @@ describe("layoutTown: what stands on each Plot", () => {
   });
 
   test("a year of mostly 1–2 contributions a day still builds above tier 1", () => {
-    // 250 active days (120 × 1, 100 × 2, 20 × 3, 10 × 4) and 115 days off.
-    const active = [...Array(10).fill(4), ...Array(20).fill(3), ...Array(100).fill(2), ...Array(120).fill(1)];
-    const counts = Array.from({ length: 365 }, (_, i) => (i % 7 === 0 || i % 5 === 0 ? 0 : (active.pop() ?? 0)));
-    expect(active).toHaveLength(0);
-    const tierFor = new Map<number, number | null>();
-    tiersOf(counts).forEach((tier, i) => tierFor.set(counts[i], tier));
+    // 250 non-zero days (120 × 1, 100 × 2, 20 × 3, 10 × 4) and 115 days off.
+    const nonZero = [...Array(10).fill(4), ...Array(20).fill(3), ...Array(100).fill(2), ...Array(120).fill(1)];
+    const counts = Array.from({ length: 365 }, (_, i) => (i % 7 === 0 || i % 5 === 0 ? 0 : (nonZero.pop() ?? 0)));
+    expect(nonZero).toHaveLength(0);
+    const tierByCount = new Map<number, number | null>();
+    tiersOf(counts).forEach((tier, i) => tierByCount.set(counts[i], tier));
 
     // n = 250. Count 1: below 0, equal 120 → floor(600 / 500) = 1 → tier 2.
     // Count 2: below 120, equal 100 → floor(1700 / 500) = 3 → tier 4.
     // Count 3: below 220, equal 20 → floor(2300 / 500) = 4 → tier 5.
     // Count 4: below 240, equal 10 → floor(2450 / 500) = 4 → tier 5.
-    expect(Object.fromEntries(tierFor)).toEqual({ 0: null, 1: 2, 2: 4, 3: 5, 4: 5 });
+    expect(Object.fromEntries(tierByCount)).toEqual({ 0: null, 1: 2, 2: 4, 3: 5, 4: 5 });
   });
 
   test("the same count can get different tiers in different calendars", () => {

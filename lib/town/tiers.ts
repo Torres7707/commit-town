@@ -12,21 +12,21 @@ export type BuildingTier = 1 | 2 | 3 | 4 | 5;
  * 5. The sum is done in integers so no float rounding moves a day across a tier.
  */
 export function buildingTiersOf(counts: readonly number[]): (BuildingTier | null)[] {
-  const active = counts.filter((count) => count > 0).sort((a, b) => a - b);
-  const n = active.length;
+  const nonZero = counts.filter((count) => count > 0).sort((a, b) => a - b);
+  const n = nonZero.length;
 
   // Sorted ascending, a count's first index is how many days are below it.
-  const tierOf = new Map<number, BuildingTier>();
+  const tierByCount = new Map<number, BuildingTier>();
   for (let start = 0; start < n; ) {
     let end = start;
-    while (end < n && active[end] === active[start]) end++;
+    while (end < n && nonZero[end] === nonZero[start]) end++;
     const below = start;
     const equal = end - start;
-    tierOf.set(active[start], toTier(Math.floor((5 * (2 * below + equal)) / (2 * n))));
+    tierByCount.set(nonZero[start], toTier(Math.floor((5 * (2 * below + equal)) / (2 * n))));
     start = end;
   }
 
-  return counts.map((count) => tierOf.get(count) ?? null);
+  return counts.map((count) => tierByCount.get(count) ?? null);
 }
 
 /** The tier for 0..4 fifths of the way up, keeping 5 for anything above. */

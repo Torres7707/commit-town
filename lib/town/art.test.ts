@@ -50,7 +50,7 @@ const TIERS: readonly BuildingTier[] = [1, 2, 3, 4, 5];
 
 /**
  * Counts for consecutive days from some date that put a Building of `tier` on
- * the first day: among five active days of 1 to 5 contributions, the day with
+ * the first day: among five non-zero days of 1 to 5 contributions, the day with
  * c contributions gets tier c (ADR-0005).
  */
 function countsGiving(tier: BuildingTier): number[] {
