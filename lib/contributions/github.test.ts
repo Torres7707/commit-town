@@ -107,6 +107,15 @@ describe("GitHub Contribution Source", () => {
     expect(result).toEqual({ ok: false, reason: "not-found" });
   });
 
+  test("reports a NOT_FOUND error as not found even when `data` is null", async () => {
+    const { source } = sourceAnswering({ data: null, errors: notFound.errors });
+
+    await expect(source.getContributionCalendar("ghost")).resolves.toEqual({
+      ok: false,
+      reason: "not-found",
+    });
+  });
+
   test("reports `user: null` without an error list as not found", async () => {
     const { source } = sourceAnswering({ data: { user: null } });
 
@@ -144,6 +153,15 @@ describe("GitHub Contribution Source", () => {
       ["429 without rate-limit headers", 429, {}],
     ])("HTTP %s is rate limited", async (_, status, headers) => {
       const { source } = sourceAnswering(secondaryRateLimit, { status, headers });
+
+      await expect(source.getContributionCalendar("torvalds")).resolves.toEqual({
+        ok: false,
+        reason: "rate-limited",
+      });
+    });
+
+    test("HTTP 403 whose body says it is a secondary rate limit is rate limited, even without headers", async () => {
+      const { source } = sourceAnswering(secondaryRateLimit, { status: 403 });
 
       await expect(source.getContributionCalendar("torvalds")).resolves.toEqual({
         ok: false,
