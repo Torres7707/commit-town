@@ -95,6 +95,8 @@ describe("committed icon files", () => {
       const start = ico.readUInt32LE(entry + 12);
       expect(start + size).toBeLessThanOrEqual(ico.length);
       const image = decodePng(ico.subarray(start, start + size));
+      // ICO readers (Next.js's among them) only accept RGBA PNGs inside.
+      expect(image.colourType).toBe(6);
       // The directory states the same size as the image it points at.
       expect([ico[entry], ico[entry + 1]]).toEqual([image.width, image.height]);
       return image;

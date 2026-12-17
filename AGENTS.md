@@ -23,6 +23,7 @@ Node.js 24.15 or later (CI uses the latest 24.x via `.nvmrc`), npm, and a commit
 - `npm run lint`: ESLint.
 - `npm run typecheck`: generate Next.js route types, then `tsc --noEmit`.
 - `npm test`: run the Vitest suite once.
+- `npm run icons`: redraw `app/icon.svg`, `app/favicon.ico` and `app/apple-icon.png` from the town module's icon grid (`renderIconSvg`, `iconPixels`). A test fails if the committed files drift from it.
 
 CI (`.github/workflows/ci.yml`) runs lint, typecheck, test and build on every pull request and on pushes to `main`.
 
