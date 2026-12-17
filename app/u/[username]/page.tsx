@@ -4,6 +4,7 @@ import { getContributionSource } from "@/lib/contributions";
 import { getDictionary } from "@/lib/i18n";
 import { getLocale } from "@/lib/i18n/request";
 import { layoutTown, renderTownSvg } from "@/lib/town";
+import { CopyReadmeSnippet } from "./copy-readme-snippet";
 import { CopyShareLink } from "./copy-share-link";
 import { ErrorState } from "./error-state";
 import { TownView } from "./town-view";
@@ -63,7 +64,10 @@ export default async function SharePage({ params }: PageProps<"/u/[username]">) 
         label={t.town.imageLabel(calendar.login)}
         locale={locale}
       />
-      <CopyShareLink path={`/u/${calendar.login}`} locale={locale} />
+      <div className="share-actions">
+        <CopyShareLink path={`/u/${calendar.login}`} locale={locale} />
+        <CopyReadmeSnippet login={calendar.login} locale={locale} />
+      </div>
     </main>
   );
 }

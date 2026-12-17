@@ -147,6 +147,17 @@ a:focus-visible {
   overflow-wrap: anywhere;
 }
 
+/* Copy Share Link and Copy README Snippet, side by side when they fit. */
+.share-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.5rem;
+}
+
+.share-actions > .share {
+  min-width: 0;
+}
+
 
 .town-header .demo-note {
   margin-top: 0.5rem;
