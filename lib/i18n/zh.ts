@@ -28,6 +28,12 @@ export const zh: Dictionary = {
     copied: "分享链接已复制！",
     copyFailed: (link) => `复制失败，请手动复制分享链接：${link}`,
   },
+  townImage: {
+    invalidUsername: "commit-town：不是有效的 GitHub 用户名",
+    notFound: "commit-town：找不到这位 GitHub 用户",
+    rateLimited: "commit-town：GitHub 暂时限制了请求频率，请稍后再试",
+    upstream: "commit-town：无法连接 GitHub，请稍后再试",
+  },
   errors: {
     invalidUsername: {
       title: "不是有效的 GitHub 用户名",

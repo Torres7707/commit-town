@@ -30,6 +30,12 @@ export const en: Dictionary = {
     copied: "Share Link copied!",
     copyFailed: (link) => `Couldn't copy. Here is the Share Link: ${link}`,
   },
+  townImage: {
+    invalidUsername: "commit-town: not a valid GitHub username",
+    notFound: "commit-town: GitHub User not found",
+    rateLimited: "commit-town: GitHub is rate limiting, try again later",
+    upstream: "commit-town: couldn't reach GitHub, try again later",
+  },
   errors: {
     invalidUsername: {
       title: "Not a valid GitHub username",
