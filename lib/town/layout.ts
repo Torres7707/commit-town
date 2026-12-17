@@ -1,4 +1,5 @@
 import type { ContributionCalendar } from "./calendar";
+import { buildingTierFor } from "./tiers";
 
 /** Side of one Plot, in Town pixels. */
 export const PLOT_SIZE = 12;
@@ -62,7 +63,7 @@ export function layoutTown(calendar: ContributionCalendar): TownLayout {
       weekday,
       x: MARGIN + week * PLOT_SIZE,
       y: MARGIN + weekday * PLOT_SIZE,
-      content: { kind: "grass" },
+      content: contentFor(day.count),
     };
   });
 
@@ -72,4 +73,9 @@ export function layoutTown(calendar: ContributionCalendar): TownLayout {
     height: 2 * MARGIN + 7 * PLOT_SIZE,
     plots,
   };
+}
+
+function contentFor(count: number): PlotContent {
+  const tier = buildingTierFor(count);
+  return tier === null ? { kind: "grass" } : { kind: "building", tier };
 }
