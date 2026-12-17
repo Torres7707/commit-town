@@ -21,7 +21,7 @@ const files = sourceFiles().map((path) => ({
 
 describe("the GitHub token stays on the server (ADR-0001)", () => {
   test("no environment variable is exposed to the browser with NEXT_PUBLIC_", () => {
-    const exposing = files.filter(({ name, text }) => !name.endsWith(".test.ts") && text.includes("NEXT_PUBLIC_"));
+    const exposing = files.filter(({ name, text }) => !/\.test\.tsx?$/.test(name) && text.includes("NEXT_PUBLIC_"));
     expect(exposing.map(({ name }) => name)).toEqual([]);
   });
 

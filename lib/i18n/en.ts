@@ -34,7 +34,7 @@ export const en: Dictionary = {
         `"${username}" can't be a GitHub username. Usernames have 1–39 letters, digits or single hyphens, and don't start or end with a hyphen.`,
     },
     notFound: {
-      title: "This GitHub user doesn't exist",
+      title: "This GitHub User doesn't exist",
       body: "No GitHub User has that username. Check the spelling and try again.",
     },
     rateLimited: {

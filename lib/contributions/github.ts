@@ -57,7 +57,7 @@ export function createGitHubContributionSource(
           // failures like rate limits are never cached.
           cache: "no-store",
         });
-        if (isRateLimitedResponse(response)) return failure("rate-limited");
+        if (await isRateLimitedResponse(response)) return failure("rate-limited");
         if (!response.ok) return failure("upstream-error");
         body = await response.json();
       } catch {
@@ -75,29 +75,34 @@ function failure(reason: ContributionFailureReason): ContributionResult {
 }
 
 /**
- * GitHub's HTTP-level rate limits: 429, or 403 with a rate-limit header. A 403
- * without one (say, a token lacking access) is not a rate limit.
+ * GitHub's HTTP-level rate limits: 429, or 403 with a rate-limit header or a
+ * body that says so (GitHub doesn't promise a header on secondary limits). Any
+ * other 403, say a token lacking access, is not a rate limit.
  */
-function isRateLimitedResponse(response: Response): boolean {
+async function isRateLimitedResponse(response: Response): Promise<boolean> {
   if (response.status === 429) return true;
   if (response.status !== 403) return false;
-  return (
-    response.headers.get("x-ratelimit-remaining") === "0" ||
-    response.headers.has("retry-after")
-  );
+  if (response.headers.get("x-ratelimit-remaining") === "0" || response.headers.has("retry-after")) {
+    return true;
+  }
+  const text = await response.text();
+  return /rate limit/i.test(text);
 }
 
 /** Map a GraphQL response body to a calendar or a failure. */
 function resultFromBody(body: unknown): ContributionResult {
   if (!isRecord(body)) return failure("upstream-error");
 
+  // Untyped errors stay in the list as `undefined`: any error at all, typed
+  // or not, means the calendar can't be trusted.
   const errorTypes = Array.isArray(body.errors)
     ? body.errors.map((error: unknown) => (isRecord(error) ? error.type : undefined))
     : [];
   if (errorTypes.includes("RATE_LIMITED")) return failure("rate-limited");
 
   const data = body.data;
-  if (isRecord(data) && data.user === null) return failure("not-found");
+  const noUser = isRecord(data) && data.user === null;
+  if (noUser || errorTypes.includes("NOT_FOUND")) return failure("not-found");
   if (errorTypes.length > 0) return failure("upstream-error");
 
   const calendar = isRecord(data) ? calendarFrom(data.user) : null;

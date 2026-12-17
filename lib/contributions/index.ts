@@ -6,8 +6,6 @@ export type { ContributionFailureReason, ContributionResult, ContributionSource 
 export type { SelectedContributionSource } from "./select";
 export { parseUsername } from "./username";
 export { createFakeContributionSource } from "./fake";
-export { createGitHubContributionSource } from "./github";
-export { selectContributionSource } from "./select";
 
 import { withServerCache } from "./cache";
 import { selectContributionSource, type SelectedContributionSource } from "./select";

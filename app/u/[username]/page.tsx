@@ -25,7 +25,7 @@ export default async function SharePage({ params }: PageProps<"/u/[username]">) 
           </ErrorState>
         );
       case "not-found":
-        notFound();
+        return notFound();
       case "rate-limited":
         return <ErrorState title={t.errors.rateLimited.title}>{t.errors.rateLimited.body}</ErrorState>;
       case "upstream-error":
