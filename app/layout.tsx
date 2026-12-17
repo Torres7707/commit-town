@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 export const metadata: Metadata = {
   title: "commit-town",
   description:
-    "Type a GitHub username and see their past year of contributions grown into a pixel town.",
+    "A GitHub User's past year of contributions, grown into a pixel Town.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

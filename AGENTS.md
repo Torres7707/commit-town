@@ -15,7 +15,7 @@ Read `GLOSSARY.md` for the project's vocabulary and `docs/adr/` for decisions al
 
 ## Commands
 
-Node.js 24 (see `.nvmrc`), npm, and a committed `package-lock.json`. Install with `npm ci`.
+Node.js 24.15 or later (CI uses the latest 24.x via `.nvmrc`), npm, and a committed `package-lock.json`. Install with `npm ci`.
 
 - `npm run dev`: start the local dev server at http://localhost:3000.
 - `npm run build`: production build.
