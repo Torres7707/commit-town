@@ -1,10 +1,21 @@
 import type { ContributionDay } from "@/lib/town";
 import { seedFrom } from "@/lib/town/seed";
-import type { ContributionSource } from "./source";
+import type { ContributionFailureReason, ContributionSource } from "./source";
 import { parseUsername } from "./username";
 
 const DAY_MS = 86_400_000;
 const DAYS_IN_CALENDAR = 365;
+
+/**
+ * Usernames the fake source fails for, the way GitHub would, so every page
+ * state can be seen without GitHub (compared case-insensitively).
+ */
+const RESERVED_FAILURES: ReadonlyMap<string, Exclude<ContributionFailureReason, "invalid-username">> =
+  new Map([
+    ["fake-not-found", "not-found"],
+    ["fake-rate-limited", "rate-limited"],
+    ["fake-upstream-error", "upstream-error"],
+  ]);
 
 /**
  * A Contribution Source that makes up a deterministic past-year calendar from
@@ -22,6 +33,9 @@ export function createFakeContributionSource(
 
       // GitHub logins are case-insensitive, so the made-up calendar is too.
       const key = login.toLowerCase();
+      const reserved = RESERVED_FAILURES.get(key);
+      if (reserved) return { ok: false, reason: reserved };
+
       const days = pastYear(now()).map(
         (date): ContributionDay => ({ date, count: madeUpCount(key, date) }),
       );
