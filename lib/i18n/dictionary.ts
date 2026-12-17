@@ -1,6 +1,7 @@
 /** The shape every locale's dictionary must fill, checked by the type system. */
 export type Dictionary = {
   readonly site: { readonly name: string; readonly tagline: string };
+  readonly language: { readonly label: string };
   readonly form: {
     readonly label: string;
     readonly placeholder: string;
@@ -22,6 +23,7 @@ export type Dictionary = {
   readonly errors: {
     readonly invalidUsername: { readonly title: string; readonly body: (username: string) => string };
     readonly notFound: { readonly title: string; readonly body: string };
+    readonly pageNotFound: { readonly title: string; readonly body: string };
     readonly rateLimited: { readonly title: string; readonly body: string };
     readonly upstream: { readonly title: string; readonly body: string; readonly retry: string };
     readonly backHome: string;

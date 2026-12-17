@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { getDictionary } from "@/lib/i18n";
+import { getDictionary, type Locale } from "@/lib/i18n";
 
 type CopyState =
   | { readonly kind: "idle" }
@@ -9,8 +9,8 @@ type CopyState =
   | { readonly kind: "failed"; readonly link: string };
 
 /** Copies the absolute Share Link for `path` (e.g. `/u/octocat`) and confirms it. */
-export function CopyShareLink({ path }: { readonly path: string }) {
-  const t = getDictionary();
+export function CopyShareLink({ path, locale }: { readonly path: string; readonly locale: Locale }) {
+  const t = getDictionary(locale);
   const [state, setState] = useState<CopyState>({ kind: "idle" });
 
   async function copy() {

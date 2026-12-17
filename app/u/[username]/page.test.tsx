@@ -1,9 +1,11 @@
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { createFakeContributionSource } from "@/lib/contributions";
 import torvalds from "@/lib/contributions/fixtures/github/user-torvalds.json";
 import octocat from "@/lib/contributions/fixtures/github/user-octocat-no-contributions.json";
 import { en } from "@/lib/i18n/en";
+import { setRequest } from "@/lib/i18n/test-request";
+import { zh } from "@/lib/i18n/zh";
 import NotFound from "./not-found";
 import SharePage from "./page";
 
@@ -11,12 +13,14 @@ import SharePage from "./page";
 vi.mock("next/cache", () => ({
   unstable_cache: <T,>(fn: T) => fn,
 }));
+vi.mock("next/headers", async () => (await import("@/lib/i18n/test-request")).nextHeaders);
 
 const TOKEN = "fake-token-for-page-tests";
 
 beforeEach(() => {
   // Whatever the shell holds, these tests never talk to GitHub.
   vi.stubEnv("GITHUB_TOKEN", "");
+  setRequest({});
 });
 
 afterEach(() => {
@@ -94,8 +98,8 @@ describe("Share Link page /u/[username]", () => {
     });
   });
 
-  test("says the GitHub User doesn't exist on the 404 page", () => {
-    render(<NotFound />);
+  test("says the GitHub User doesn't exist on the 404 page", async () => {
+    render(await NotFound());
 
     expect(
       screen.getByRole("heading", { level: 1, name: en.errors.notFound.title }),
@@ -151,6 +155,81 @@ describe("Share Link page /u/[username]", () => {
       const plots = [...town.querySelectorAll("svg [data-date]")];
       expect(plots.length).toBeGreaterThan(360);
       expect(plots.every((plot) => plot.getAttribute("data-count") === "0")).toBe(true);
+    });
+  });
+
+  describe("for a visitor whose browser is set to Chinese", () => {
+    beforeEach(() => setRequest({ acceptLanguage: "zh-TW,zh;q=0.9" }));
+
+    /** No English UI text may show up on a Chinese page. */
+    function expectNoEnglish(container: HTMLElement) {
+      expect(container.textContent).not.toMatch(/[Cc]ontribution|\bTown\b|Share Link|GitHub User|[Uu]sername|[Tt]ry again|[Ll]ook up/);
+    }
+
+    test("shows the Town, its total, demo note, hint and copy button in Chinese", async () => {
+      const result = await createFakeContributionSource().getContributionCalendar("octocat");
+      if (!result.ok) throw new Error("the fake source should give octocat a calendar");
+
+      const { container } = await renderSharePage("octocat");
+
+      expect(
+        screen.getByText(zh.town.totalContributions(result.calendar.totalContributions)),
+      ).toBeDefined();
+      expect(screen.getByRole("img", { name: zh.town.imageLabel("octocat") })).toBeDefined();
+      expect(screen.getByText(zh.town.demoNote)).toBeDefined();
+      expect(screen.getByText(zh.town.plotHint)).toBeDefined();
+      expect(screen.getByRole("button", { name: zh.share.copy })).toBeDefined();
+      expectNoEnglish(container);
+    });
+
+    test("tells a Plot's date and Contribution Count in Chinese", async () => {
+      const { container } = await renderSharePage("octocat");
+      const plot = container.querySelector("svg [data-date]");
+      if (plot === null) throw new Error("the Town should have Plots");
+
+      fireEvent.click(plot);
+
+      expect(
+        screen.getByText(
+          zh.town.plotDetails(plot.getAttribute("data-date") ?? "", Number(plot.getAttribute("data-count"))),
+        ),
+      ).toBeDefined();
+    });
+
+    test.each([
+      ["octo_cat", zh.errors.invalidUsername.title, zh.errors.invalidUsername.body("octo_cat")],
+      ["fake-rate-limited", zh.errors.rateLimited.title, zh.errors.rateLimited.body],
+      ["fake-upstream-error", zh.errors.upstream.title, zh.errors.upstream.body],
+    ])("explains the failure for %s in Chinese", async (username, title, body) => {
+      const { container } = await renderSharePage(username);
+
+      expect(screen.getByRole("heading", { level: 1, name: title })).toBeDefined();
+      expect(screen.getByText(body)).toBeDefined();
+      expect(screen.getByRole("link", { name: zh.errors.backHome })).toBeDefined();
+      expectNoEnglish(container);
+    });
+
+    test("offers the retry in Chinese", async () => {
+      await renderSharePage("fake-upstream-error");
+
+      expect(screen.getByRole("link", { name: zh.errors.upstream.retry })).toBeDefined();
+    });
+
+    test("says the GitHub User doesn't exist in Chinese on the 404 page", async () => {
+      const { container } = render(await NotFound());
+
+      expect(screen.getByRole("heading", { level: 1, name: zh.errors.notFound.title })).toBeDefined();
+      expect(screen.getByText(zh.errors.notFound.body)).toBeDefined();
+      expectNoEnglish(container);
+    });
+
+    test("switches back to English when the language cookie says so", async () => {
+      setRequest({ acceptLanguage: "zh-TW,zh;q=0.9", localeCookie: "en" });
+
+      await renderSharePage("octocat");
+
+      expect(screen.getByRole("img", { name: en.town.imageLabel("octocat") })).toBeDefined();
+      expect(screen.getByRole("button", { name: en.share.copy })).toBeDefined();
     });
   });
 });

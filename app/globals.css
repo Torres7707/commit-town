@@ -155,3 +155,27 @@ a:focus-visible {
   background: #fffaf1;
   color: var(--ink);
 }
+
+/* The 中文 / English switch, top right on every page. */
+.language-switch {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.25rem;
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: 1rem 1rem 0;
+}
+
+.language-switch button {
+  padding: 0.25rem 0.75rem;
+  font-size: 0.875rem;
+}
+
+.language-switch button[aria-pressed="false"] {
+  background: transparent;
+  color: var(--wood-dark);
+}
+
+.language-switch button[aria-pressed="false"]:hover {
+  background: #fffaf1;
+}

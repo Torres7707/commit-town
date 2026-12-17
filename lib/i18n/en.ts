@@ -1,10 +1,13 @@
 import type { Dictionary } from "./dictionary";
 
-/** Every English UI string. #6 adds a Chinese dictionary with the same keys. */
+/** Every English UI string, with the same keys as `zh`. */
 export const en: Dictionary = {
   site: {
     name: "commit-town",
     tagline: "A GitHub User's past year of contributions, grown into a pixel Town.",
+  },
+  language: {
+    label: "Language",
   },
   form: {
     label: "GitHub username",
@@ -36,6 +39,10 @@ export const en: Dictionary = {
     notFound: {
       title: "This GitHub User doesn't exist",
       body: "No GitHub User has that username. Check the spelling and try again.",
+    },
+    pageNotFound: {
+      title: "Page not found",
+      body: "There is nothing at this address.",
     },
     rateLimited: {
       title: "GitHub is rate limiting us",

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getContributionSource } from "@/lib/contributions";
 import { getDictionary } from "@/lib/i18n";
+import { getLocale } from "@/lib/i18n/request";
 import { layoutTown, renderTownSvg } from "@/lib/town";
 import { CopyShareLink } from "./copy-share-link";
 import { ErrorState } from "./error-state";
@@ -12,7 +13,8 @@ export default async function SharePage({ params }: PageProps<"/u/[username]">) 
   // The route param arrives percent-encoded (`@octocat` as `%40octocat`).
   // A malformed encoding never gets here: Next's router answers 500 first.
   const username = decodeURIComponent((await params).username);
-  const t = getDictionary();
+  const locale = await getLocale();
+  const t = getDictionary(locale);
   const { kind, source } = getContributionSource();
   const result = await source.getContributionCalendar(username);
 
@@ -20,17 +22,22 @@ export default async function SharePage({ params }: PageProps<"/u/[username]">) 
     switch (result.reason) {
       case "invalid-username":
         return (
-          <ErrorState title={t.errors.invalidUsername.title}>
+          <ErrorState locale={locale} title={t.errors.invalidUsername.title}>
             {t.errors.invalidUsername.body(username)}
           </ErrorState>
         );
       case "not-found":
         return notFound();
       case "rate-limited":
-        return <ErrorState title={t.errors.rateLimited.title}>{t.errors.rateLimited.body}</ErrorState>;
+        return (
+          <ErrorState locale={locale} title={t.errors.rateLimited.title}>
+            {t.errors.rateLimited.body}
+          </ErrorState>
+        );
       case "upstream-error":
         return (
           <ErrorState
+            locale={locale}
             title={t.errors.upstream.title}
             retry={{ href: `/u/${encodeURIComponent(username)}`, label: t.errors.upstream.retry }}
           >
@@ -51,8 +58,12 @@ export default async function SharePage({ params }: PageProps<"/u/[username]">) 
         <p>{t.town.totalContributions(calendar.totalContributions)}</p>
         {kind === "fake" && <p className="demo-note">{t.town.demoNote}</p>}
       </header>
-      <TownView svg={renderTownSvg(layoutTown(calendar))} label={t.town.imageLabel(calendar.login)} />
-      <CopyShareLink path={`/u/${calendar.login}`} />
+      <TownView
+        svg={renderTownSvg(layoutTown(calendar))}
+        label={t.town.imageLabel(calendar.login)}
+        locale={locale}
+      />
+      <CopyShareLink path={`/u/${calendar.login}`} locale={locale} />
     </main>
   );
 }
