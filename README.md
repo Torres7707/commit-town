@@ -4,7 +4,7 @@ Type a GitHub username, see that GitHub User's last year of contributions grown 
 
 ## Run it locally
 
-Node.js 24.15 or later.
+Node.js 24.15 or a later 24.x.
 
 ```sh
 npm ci
