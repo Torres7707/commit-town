@@ -1,6 +1,6 @@
 import type { Dictionary } from "./dictionary";
 
-/** Every English UI string. #6 adds a Chinese dictionary with the same keys. */
+/** Every English UI string, with the same keys as `zh`. */
 export const en: Dictionary = {
   site: {
     name: "commit-town",
