@@ -20,6 +20,13 @@ export type Dictionary = {
     readonly copied: string;
     readonly copyFailed: (link: string) => string;
   };
+  /** One line each for the Town Image's error picture (ADR-0006). */
+  readonly townImage: {
+    readonly invalidUsername: string;
+    readonly notFound: string;
+    readonly rateLimited: string;
+    readonly upstream: string;
+  };
   readonly errors: {
     readonly invalidUsername: { readonly title: string; readonly body: (username: string) => string };
     readonly notFound: { readonly title: string; readonly body: string };
