@@ -1,5 +1,12 @@
 import type { ContributionCalendar } from "./calendar";
 
+/** Side of one Plot, in Town pixels. */
+export const PLOT_SIZE = 12;
+/** Margin around the whole Town, in Town pixels. */
+const MARGIN = 4;
+
+const DAY_MS = 86_400_000;
+
 /** The square of land in the Town that belongs to one Contribution Day. */
 export type Plot = {
   readonly date: string;
@@ -20,7 +27,39 @@ export type TownLayout = {
   readonly plots: readonly Plot[];
 };
 
+/** Milliseconds since the epoch for an ISO `YYYY-MM-DD` date at UTC midnight. */
+function utcMidnight(date: string): number {
+  return Date.parse(`${date}T00:00:00Z`);
+}
+
 export function layoutTown(calendar: ContributionCalendar): TownLayout {
-  void calendar;
-  return { width: 0, height: 0, plots: [] };
+  const { days } = calendar;
+  if (days.length === 0) {
+    return { width: 2 * MARGIN, height: 2 * MARGIN, plots: [] };
+  }
+
+  // Column 0 is the week (Sunday..Saturday) that holds the first day.
+  const first = utcMidnight(days[0].date);
+  const firstSunday = first - new Date(first).getUTCDay() * DAY_MS;
+
+  const plots = days.map((day): Plot => {
+    const time = utcMidnight(day.date);
+    const week = Math.floor((time - firstSunday) / (7 * DAY_MS));
+    const weekday = new Date(time).getUTCDay();
+    return {
+      date: day.date,
+      count: day.count,
+      week,
+      weekday,
+      x: MARGIN + week * PLOT_SIZE,
+      y: MARGIN + weekday * PLOT_SIZE,
+    };
+  });
+
+  const weeks = plots[plots.length - 1].week + 1;
+  return {
+    width: 2 * MARGIN + weeks * PLOT_SIZE,
+    height: 2 * MARGIN + 7 * PLOT_SIZE,
+    plots,
+  };
 }
