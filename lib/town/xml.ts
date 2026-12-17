@@ -1,0 +1,8 @@
+/** Escape text for an SVG/XML text node or a double-quoted attribute value. */
+export function escapeXml(text: string): string {
+  return text
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;");
+}

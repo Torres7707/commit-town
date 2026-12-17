@@ -7,3 +7,4 @@ export { layoutTown } from "./layout";
 export type { Plot, PlotContent, Road, TownLayout } from "./layout";
 export type { BuildingTier } from "./tiers";
 export { renderTownSvg } from "./render";
+export { renderErrorPicture } from "./error-picture";

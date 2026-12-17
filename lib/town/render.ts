@@ -12,6 +12,7 @@ import {
 } from "./art";
 import type { Plot, Road, TownLayout } from "./layout";
 import type { BuildingTier } from "./tiers";
+import { escapeXml } from "./xml";
 
 /** How many screen pixels one Town pixel takes in the SVG's intrinsic size. */
 const SCALE = 3;
@@ -285,12 +286,4 @@ const PIXEL_KEYS: ReadonlySet<string> = new Set<PixelKey>([
 
 function isPixelKey(key: string): key is PixelKey {
   return PIXEL_KEYS.has(key);
-}
-
-function escapeXml(text: string): string {
-  return text
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;");
 }
