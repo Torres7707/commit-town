@@ -62,12 +62,19 @@ function countsGiving(tier: BuildingTier): number[] {
  * change when the date gets a Building instead of grass, leaving out any that
  * just went back to plain lawn.
  */
-function buildingOn(date: string, tier: BuildingTier): { cells: [number, number][]; pixels: Raster } {
+function buildingOn(date: string, tier: BuildingTier): Added {
   const counts = countsGiving(tier);
   const grass = draw([0, ...counts.slice(1)], date).pixelsOf(date);
   const { layout, pixelsOf } = draw(counts, date);
   expect(layout.plots[0].content).toEqual({ kind: "building", tier });
-  const built = pixelsOf(date);
+  return added(grass, pixelsOf(date));
+}
+
+/** The pixels a Building adds to a Plot's grass, and where they are. */
+type Added = { cells: [number, number][]; pixels: Raster };
+
+/** What changes from `grass` to `built`, leaving out pixels that just went back to plain lawn. */
+function added(grass: Raster, built: Raster): Added {
   const lawn = lawnOf(grass);
   const cells = differing(grass, built).filter(([col, row]) => built[row][col] !== lawn);
   return { cells, pixels: keep(built, cells) };
@@ -75,6 +82,29 @@ function buildingOn(date: string, tier: BuildingTier): { cells: [number, number]
 
 const YEAR = 365;
 const quietYear = layoutTown(calendarFrom(START, Array(YEAR).fill(0)));
+
+/**
+ * What Buildings of every tier add to the picture, `perTier` treeless dates
+ * each, from just two drawings: the quiet year, and the same year with those
+ * dates built on. The dates take turns through the tiers and get 1 to 5
+ * contributions, so with `perTier` days of each count, the day with c
+ * contributions gets tier c (ADR-0005).
+ */
+function buildingsOfEveryTier(perTier: number): Map<BuildingTier, Added[]> {
+  const dates = treelessDates(quietYear, perTier * TIERS.length);
+  expect(dates).toHaveLength(perTier * TIERS.length);
+  const tierOf = new Map(dates.map((date, i) => [date, TIERS[i % TIERS.length]]));
+  const counts = quietYear.plots.map((plot) => tierOf.get(plot.date) ?? 0);
+
+  const grass = draw(Array(YEAR).fill(0));
+  const built = draw(counts);
+  const byTier = new Map<BuildingTier, Added[]>(TIERS.map((tier) => [tier, []]));
+  for (const [date, tier] of tierOf) {
+    expect(built.layout.plots.find((p) => p.date === date)?.content).toEqual({ kind: "building", tier });
+    byTier.get(tier)?.push(added(grass.pixelsOf(date), built.pixelsOf(date)));
+  }
+  return byTier;
+}
 
 describe("renderTownSvg: Building Tiers", () => {
   test("each Building Tier stands at least as tall and covers more ground than the one below", () => {
@@ -112,8 +142,9 @@ describe("renderTownSvg: variation seeded by the Contribution Day", () => {
   });
 
   test("Buildings of one tier vary in more than roof colour, for example their windows", () => {
-    for (const tier of TIERS) {
-      const shapes = treelessDates(quietYear, 40).map((date) => shapeOf(buildingOn(date, tier).pixels));
+    for (const [tier, buildings] of buildingsOfEveryTier(40)) {
+      expect(buildings, `tier ${tier}`).toHaveLength(40);
+      const shapes = buildings.map(({ pixels }) => shapeOf(pixels));
       expect(new Set(shapes).size, `tier ${tier}`).toBeGreaterThan(1);
     }
   });
