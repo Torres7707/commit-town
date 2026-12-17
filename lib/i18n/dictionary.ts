@@ -20,6 +20,12 @@ export type Dictionary = {
     readonly copied: string;
     readonly copyFailed: (link: string) => string;
   };
+  readonly readmeSnippet: {
+    readonly copy: string;
+    readonly copied: string;
+    /** Shown before the README Snippet itself when it couldn't be copied. */
+    readonly copyFailed: string;
+  };
   /** One line each for the Town Image's error picture (ADR-0006). */
   readonly townImage: {
     readonly invalidUsername: string;

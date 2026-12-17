@@ -30,6 +30,11 @@ export const en: Dictionary = {
     copied: "Share Link copied!",
     copyFailed: (link) => `Couldn't copy. Here is the Share Link: ${link}`,
   },
+  readmeSnippet: {
+    copy: "Copy README Snippet",
+    copied: "README Snippet copied! Paste it into your GitHub README.",
+    copyFailed: "Couldn't copy. Here is the README Snippet:",
+  },
   townImage: {
     invalidUsername: "commit-town: not a valid GitHub username",
     notFound: "commit-town: GitHub User not found",
