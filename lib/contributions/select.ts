@@ -1,3 +1,4 @@
+import "server-only";
 import { createFakeContributionSource } from "./fake";
 import { createGitHubContributionSource } from "./github";
 import type { ContributionSource } from "./source";

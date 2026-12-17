@@ -1,3 +1,4 @@
+import "server-only";
 import { unstable_cache } from "next/cache";
 import type { ContributionCalendar } from "@/lib/town";
 import type { ContributionFailureReason, ContributionSource } from "./source";

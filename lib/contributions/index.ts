@@ -1,7 +1,11 @@
 /**
  * The Contribution Source seam: username → Contribution Calendar or a typed
  * failure. The rest of the app depends only on this interface (ADR-0001).
+ *
+ * Server-only. Client components import `@/lib/contributions/username`.
  */
+import "server-only";
+
 export type { ContributionFailureReason, ContributionResult, ContributionSource } from "./source";
 export type { SelectedContributionSource } from "./select";
 export { parseUsername } from "./username";

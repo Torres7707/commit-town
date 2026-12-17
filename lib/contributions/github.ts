@@ -1,3 +1,4 @@
+import "server-only";
 import type { ContributionCalendar, ContributionDay } from "@/lib/town";
 import type { ContributionFailureReason, ContributionResult, ContributionSource } from "./source";
 import { parseUsername } from "./username";
