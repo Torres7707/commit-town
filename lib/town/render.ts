@@ -218,7 +218,7 @@ class Defs {
  * horizontal runs, and identical runs on consecutive rows into rectangles.
  * Later sets win.
  */
-class PixelCanvas {
+export class PixelCanvas {
   private readonly pixels = new Map<string, string>();
 
   set(col: number, row: number, colour: string): void {
@@ -284,6 +284,6 @@ const PIXEL_KEYS: ReadonlySet<string> = new Set<PixelKey>([
   "R", "r", "W", "w", "T", "S", "s", "D", "C", "1", "2", "3", "4", "_", "L", "l", "A", "F", "K", "k",
 ]);
 
-function isPixelKey(key: string): key is PixelKey {
+export function isPixelKey(key: string): key is PixelKey {
   return PIXEL_KEYS.has(key);
 }
