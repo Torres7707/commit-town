@@ -125,14 +125,6 @@ describe("Town Image /u/[username]/town.svg", () => {
       expect(parse(body).querySelector("text")?.textContent).toBe(message);
     });
 
-    test("answers a username that isn't valid percent-encoding as an invalid username", async () => {
-      const { response, body } = await getTownImage("%E0%A4%A");
-
-      expect(response.status).toBe(200);
-      expect(response.headers.get("x-commit-town-error")).toBe("invalid-username");
-      expect(parse(body).querySelector("text")?.textContent).toBe(en.townImage.invalidUsername);
-    });
-
     test("answers a production server without a GitHub token as upstream-error, without the error's message", async () => {
       vi.stubEnv("NODE_ENV", "production");
 

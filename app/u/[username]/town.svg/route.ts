@@ -42,7 +42,9 @@ const ERROR_MESSAGE: Record<ContributionFailureReason, (t: Dictionary) => string
  * `X-Commit-Town-Error` (ADR-0006), because Camo shows a broken image for 4xx.
  */
 export async function GET(_request: Request, { params }: RouteContext<"/u/[username]/town.svg">) {
-  const username = decodeUsername((await params).username);
+  // The route param arrives percent-encoded (`@octocat` as `%40octocat`).
+  // A malformed encoding never gets here: Next's router answers 400 first.
+  const username = decodeURIComponent((await params).username);
   const result = await calendarFor(username);
 
   if (!result.ok) {
@@ -61,19 +63,6 @@ export async function GET(_request: Request, { params }: RouteContext<"/u/[usern
   return new Response(renderTownSvg(layoutTown(result.calendar)), {
     headers: { ...IMAGE_HEADERS, "Cache-Control": "public, max-age=3600, s-maxage=3600" },
   });
-}
-
-/**
- * The route param arrives percent-encoded (`@octocat` as `%40octocat`). One
- * that isn't valid percent-encoding is passed on as it is, and the Contribution
- * Source rejects it as an invalid username.
- */
-function decodeUsername(param: string): string {
-  try {
-    return decodeURIComponent(param);
-  } catch {
-    return param;
-  }
 }
 
 /**
