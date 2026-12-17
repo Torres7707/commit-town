@@ -1,0 +1,3 @@
+# Pick the interface language by Accept-Language preference, not by "any zh"
+
+The interface comes in Chinese (`zh`) and English (`en`). A saved language cookie wins; without one, we read the browser's `Accept-Language` and pick whichever of `zh*` and `en*` the browser ranks higher by q-value, and English when neither appears. The first spec said "any `zh*` → Chinese", which would show Chinese to a browser sending `en-US,zh;q=0.9`. The owner chose to follow the browser's own ranking instead (2026-12-17), because a visitor who put English first should get English. Don't "fix" this back to a plain `zh` check.
