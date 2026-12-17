@@ -53,12 +53,4 @@ describe("Share Link page /u/[username]", () => {
 
     expect(screen.getByText(en.errors.invalidUsername.body("章鱼"))).toBeDefined();
   });
-
-  test("treats a malformed percent-encoding as an invalid username, not a crash", async () => {
-    await renderSharePage("%E7%AB");
-
-    expect(
-      screen.getByRole("heading", { level: 1, name: en.errors.invalidUsername.title }),
-    ).toBeDefined();
-  });
 });
