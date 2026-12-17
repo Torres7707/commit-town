@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { layoutTown, renderTownSvg, type TownLayout } from ".";
+import { layoutTown, renderTownSvg, type BuildingTier, type TownLayout } from ".";
 import { calendarFrom, consecutiveDates } from "./test-calendars";
 import { plotPixels, rasterize, shapeOf, type Raster } from "./test-raster";
 
@@ -45,14 +45,29 @@ function lawnOf(pixels: Raster): string | null {
   return [...counts].sort((a, b) => b[1] - a[1])[0][0];
 }
 
+/** Every Building Tier, cottage first. */
+const TIERS: readonly BuildingTier[] = [1, 2, 3, 4, 5];
+
 /**
- * What a Building adds to the picture: the pixels that change when the same
- * date gets `count` contributions instead of none, leaving out any that just
- * went back to plain lawn.
+ * Counts for consecutive days from some date that put a Building of `tier` on
+ * the first day: among five non-zero days of 1 to 5 contributions, the day with
+ * c contributions gets tier c (ADR-0005).
  */
-function buildingOn(date: string, count: number): { cells: [number, number][]; pixels: Raster } {
-  const grass = draw([0], date).pixelsOf(date);
-  const built = draw([count], date).pixelsOf(date);
+function countsGiving(tier: BuildingTier): number[] {
+  return [tier, ...TIERS.filter((t) => t !== tier)];
+}
+
+/**
+ * What a Building of `tier` adds to the picture on `date`: the pixels that
+ * change when the date gets a Building instead of grass, leaving out any that
+ * just went back to plain lawn.
+ */
+function buildingOn(date: string, tier: BuildingTier): { cells: [number, number][]; pixels: Raster } {
+  const counts = countsGiving(tier);
+  const grass = draw([0, ...counts.slice(1)], date).pixelsOf(date);
+  const { layout, pixelsOf } = draw(counts, date);
+  expect(layout.plots[0].content).toEqual({ kind: "building", tier });
+  const built = pixelsOf(date);
   const lawn = lawnOf(grass);
   const cells = differing(grass, built).filter(([col, row]) => built[row][col] !== lawn);
   return { cells, pixels: keep(built, cells) };
@@ -62,12 +77,9 @@ const YEAR = 365;
 const quietYear = layoutTown(calendarFrom(START, Array(YEAR).fill(0)));
 
 describe("renderTownSvg: Building Tiers", () => {
-  // One count from each tier of the threshold table (spec #1).
-  const tierCounts = [1, 3, 6, 10, 20];
-
   test("each Building Tier stands at least as tall and covers more ground than the one below", () => {
     for (const date of treelessDates(quietYear, 12)) {
-      const buildings = tierCounts.map((count) => buildingOn(date, count).cells);
+      const buildings = TIERS.map((tier) => buildingOn(date, tier).cells);
       const heights = buildings.map((cells) => {
         const rows = cells.map(([, row]) => row);
         return Math.max(...rows) - Math.min(...rows) + 1;
@@ -84,10 +96,10 @@ describe("renderTownSvg: Building Tiers", () => {
 
   test("every Building Tier has its own silhouette", () => {
     const [date] = treelessDates(quietYear, 1);
-    const silhouettes = tierCounts.map((count) =>
-      shapeOf(buildingOn(date, count).pixels.map((line) => line.map((c) => (c === null ? null : "#")))),
+    const silhouettes = TIERS.map((tier) =>
+      shapeOf(buildingOn(date, tier).pixels.map((line) => line.map((c) => (c === null ? null : "#")))),
     );
-    expect(new Set(silhouettes).size).toBe(tierCounts.length);
+    expect(new Set(silhouettes).size).toBe(TIERS.length);
   });
 });
 
@@ -100,13 +112,13 @@ describe("renderTownSvg: variation seeded by the Contribution Day", () => {
   });
 
   test("Buildings of one tier vary in more than roof colour, for example their windows", () => {
-    for (const count of [1, 3, 6, 10, 20]) {
-      const shapes = treelessDates(quietYear, 40).map((date) => shapeOf(buildingOn(date, count).pixels));
-      expect(new Set(shapes).size, `tier for count ${count}`).toBeGreaterThan(1);
+    for (const tier of TIERS) {
+      const shapes = treelessDates(quietYear, 40).map((date) => shapeOf(buildingOn(date, tier).pixels));
+      expect(new Set(shapes).size, `tier ${tier}`).toBeGreaterThan(1);
     }
   });
 
-  test("the same date draws the same Plot in any calendar", () => {
+  test("the same date draws the same Plot in any calendar that gives it the same Building Tier", () => {
     const short = draw(Array(14).fill(7));
     const long = draw(Array(40).fill(7), "2025-12-01");
     for (const date of consecutiveDates(START, 14)) {
