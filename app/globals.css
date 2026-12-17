@@ -147,3 +147,11 @@ a:focus-visible {
   overflow-wrap: anywhere;
 }
 
+
+.town-header .demo-note {
+  margin-top: 0.5rem;
+  padding: 0.25rem 0.5rem;
+  border-left: 4px solid var(--wood);
+  background: #fffaf1;
+  color: var(--ink);
+}

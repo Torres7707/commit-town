@@ -88,4 +88,12 @@ describe("fake Contribution Source", () => {
     expect(Math.max(...counts)).toBeGreaterThanOrEqual(20);
   });
 
+  test.each([
+    ["fake-not-found", "not-found"],
+    ["fake-rate-limited", "rate-limited"],
+    ["fake-upstream-error", "upstream-error"],
+    [" @Fake-Rate-Limited ", "rate-limited"],
+  ])("fails as GitHub would for the reserved username %j (%s)", async (username, reason) => {
+    await expect(source.getContributionCalendar(username)).resolves.toEqual({ ok: false, reason });
+  });
 });
