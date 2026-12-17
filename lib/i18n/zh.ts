@@ -6,6 +6,9 @@ export const zh: Dictionary = {
     name: "commit-town",
     tagline: "把一位 GitHub 用户过去一年的贡献，长成一座像素小镇。",
   },
+  language: {
+    label: "语言",
+  },
   form: {
     label: "GitHub 用户名",
     placeholder: "octocat",

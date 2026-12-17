@@ -4,11 +4,11 @@ import { useRouter } from "next/navigation";
 import { useId, useState, type FormEvent } from "react";
 // The client-safe part of the Contribution Source seam: no fetching, no token.
 import { parseUsername } from "@/lib/contributions/username";
-import { getDictionary } from "@/lib/i18n";
+import { getDictionary, type Locale } from "@/lib/i18n";
 
 /** The home page form: a username in, the Share Link `/u/<username>` out. */
-export function UsernameForm() {
-  const t = getDictionary();
+export function UsernameForm({ locale }: { readonly locale: Locale }) {
+  const t = getDictionary(locale);
   const router = useRouter();
   const inputId = useId();
   const errorId = useId();

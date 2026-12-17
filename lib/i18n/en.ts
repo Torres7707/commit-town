@@ -6,6 +6,9 @@ export const en: Dictionary = {
     name: "commit-town",
     tagline: "A GitHub User's past year of contributions, grown into a pixel Town.",
   },
+  language: {
+    label: "Language",
+  },
   form: {
     label: "GitHub username",
     placeholder: "octocat",

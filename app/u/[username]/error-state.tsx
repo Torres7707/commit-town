@@ -1,21 +1,23 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { getDictionary } from "@/lib/i18n";
+import { getDictionary, type Locale } from "@/lib/i18n";
 
 /**
  * A failure in place of a Town: a heading, an explanation, an optional retry
  * link, and a way back.
  */
 export function ErrorState({
+  locale,
   title,
   children,
   retry,
 }: {
+  readonly locale: Locale;
   readonly title: string;
   readonly children: ReactNode;
   readonly retry?: { readonly href: string; readonly label: string };
 }) {
-  const t = getDictionary();
+  const t = getDictionary(locale);
   return (
     <main className="page page--error">
       <h1>{title}</h1>

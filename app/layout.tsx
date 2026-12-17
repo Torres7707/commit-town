@@ -1,18 +1,25 @@
 import type { Metadata } from "next";
-import { getDictionary } from "@/lib/i18n";
+import { getDictionary, HTML_LANG } from "@/lib/i18n";
+import { getLocale } from "@/lib/i18n/request";
+import { LanguageSwitch } from "./language-switch";
 import "./globals.css";
 
-const t = getDictionary();
+export async function generateMetadata(): Promise<Metadata> {
+  const t = getDictionary(await getLocale());
+  return {
+    title: t.site.name,
+    description: t.site.tagline,
+  };
+}
 
-export const metadata: Metadata = {
-  title: t.site.name,
-  description: t.site.tagline,
-};
-
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  const locale = await getLocale();
   return (
-    <html lang="en">
-      <body>{children}</body>
+    <html lang={HTML_LANG[locale]}>
+      <body>
+        <LanguageSwitch locale={locale} />
+        {children}
+      </body>
     </html>
   );
 }

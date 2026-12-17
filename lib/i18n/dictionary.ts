@@ -1,6 +1,7 @@
 /** The shape every locale's dictionary must fill, checked by the type system. */
 export type Dictionary = {
   readonly site: { readonly name: string; readonly tagline: string };
+  readonly language: { readonly label: string };
   readonly form: {
     readonly label: string;
     readonly placeholder: string;
