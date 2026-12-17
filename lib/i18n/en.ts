@@ -40,6 +40,10 @@ export const en: Dictionary = {
       title: "This GitHub User doesn't exist",
       body: "No GitHub User has that username. Check the spelling and try again.",
     },
+    pageNotFound: {
+      title: "Page not found",
+      body: "There is nothing at this address.",
+    },
     rateLimited: {
       title: "GitHub is rate limiting us",
       body: "Too many Towns were looked up in a short time. Please try again later.",

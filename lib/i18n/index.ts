@@ -9,7 +9,7 @@ import type { Locale } from "./locale";
 import { zh } from "./zh";
 
 export type { Dictionary } from "./dictionary";
-export { HTML_LANG, isLocale, type Locale } from "./locale";
+export { HTML_LANG, LOCALES, type Locale } from "./locale";
 
 const DICTIONARIES: Record<Locale, Dictionary> = { zh, en };
 

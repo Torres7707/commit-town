@@ -23,6 +23,7 @@ export type Dictionary = {
   readonly errors: {
     readonly invalidUsername: { readonly title: string; readonly body: (username: string) => string };
     readonly notFound: { readonly title: string; readonly body: string };
+    readonly pageNotFound: { readonly title: string; readonly body: string };
     readonly rateLimited: { readonly title: string; readonly body: string };
     readonly upstream: { readonly title: string; readonly body: string; readonly retry: string };
     readonly backHome: string;

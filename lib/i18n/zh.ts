@@ -38,6 +38,10 @@ export const zh: Dictionary = {
       title: "这位 GitHub 用户不存在",
       body: "没有使用这个用户名的 GitHub 用户。请检查拼写后再试。",
     },
+    pageNotFound: {
+      title: "页面不存在",
+      body: "这个地址没有任何内容。",
+    },
     rateLimited: {
       title: "GitHub 暂时限制了请求频率",
       body: "短时间内查询的小镇太多了，请稍后再试。",
