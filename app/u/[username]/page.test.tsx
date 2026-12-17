@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { createFakeContributionSource } from "@/lib/contributions";
 import torvalds from "@/lib/contributions/fixtures/github/user-torvalds.json";
@@ -38,6 +38,12 @@ async function renderSharePage(username: string) {
   );
 }
 
+/** Error states have no Town, so nothing to copy a Share Link or README Snippet for. */
+function expectNoCopyButtons() {
+  expect(screen.queryByRole("button", { name: en.share.copy })).toBeNull();
+  expect(screen.queryByRole("button", { name: en.readmeSnippet.copy })).toBeNull();
+}
+
 /** Use the GitHub source, answering every GraphQL call with `body`. */
 function useGitHubAnswering(body: unknown) {
   vi.stubEnv("GITHUB_TOKEN", TOKEN);
@@ -48,7 +54,7 @@ function useGitHubAnswering(body: unknown) {
 }
 
 describe("Share Link page /u/[username]", () => {
-  test("shows the GitHub User's Town with their username and total, and a copy button", async () => {
+  test("shows the GitHub User's Town with their username and total, and both copy buttons", async () => {
     const result = await createFakeContributionSource().getContributionCalendar("octocat");
     if (!result.ok) throw new Error("the fake source should give octocat a calendar");
 
@@ -61,6 +67,23 @@ describe("Share Link page /u/[username]", () => {
     const town = screen.getByRole("img", { name: en.town.imageLabel("octocat") });
     expect(town.querySelectorAll("svg [data-date]")).toHaveLength(result.calendar.days.length);
     expect(screen.getByRole("button", { name: en.share.copy })).toBeDefined();
+    expect(screen.getByRole("button", { name: en.readmeSnippet.copy })).toBeDefined();
+  });
+
+  test("the README Snippet button copies the Markdown for the login the page shows, without the @", async () => {
+    const writeText = vi.fn(async () => {});
+    vi.stubGlobal("navigator", { ...navigator, clipboard: { writeText } });
+
+    await renderSharePage("%40OctoCat");
+    expect(screen.getByRole("heading", { level: 1, name: "OctoCat" })).toBeDefined();
+
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: en.readmeSnippet.copy }));
+    });
+    const origin = window.location.origin;
+    expect(writeText).toHaveBeenCalledWith(
+      `[![OctoCat's Town](${origin}/u/OctoCat/town.svg)](${origin}/u/OctoCat)`,
+    );
   });
 
   test("says the Town is demo data when it comes from the fake source", async () => {
@@ -77,6 +100,7 @@ describe("Share Link page /u/[username]", () => {
     ).toBeDefined();
     expect(screen.getByText(en.errors.invalidUsername.body("octo_cat"))).toBeDefined();
     expect(screen.queryByRole("img")).toBeNull();
+    expectNoCopyButtons();
     expect(screen.getByRole("link", { name: en.errors.backHome }).getAttribute("href")).toBe("/");
   });
 
@@ -106,6 +130,7 @@ describe("Share Link page /u/[username]", () => {
     ).toBeDefined();
     expect(screen.getByText(en.errors.notFound.body)).toBeDefined();
     expect(screen.getByRole("link", { name: en.errors.backHome }).getAttribute("href")).toBe("/");
+    expectNoCopyButtons();
   });
 
   test("tells the visitor to come back later when GitHub is rate limiting", async () => {
@@ -116,6 +141,7 @@ describe("Share Link page /u/[username]", () => {
     ).toBeDefined();
     expect(screen.getByText(en.errors.rateLimited.body)).toBeDefined();
     expect(screen.queryByRole("img")).toBeNull();
+    expectNoCopyButtons();
   });
 
   test("offers a retry when GitHub can't be reached", async () => {
@@ -129,6 +155,7 @@ describe("Share Link page /u/[username]", () => {
       "/u/fake-upstream-error",
     );
     expect(screen.queryByRole("img")).toBeNull();
+    expectNoCopyButtons();
   });
 
   describe("with a GitHub token", () => {
@@ -166,7 +193,7 @@ describe("Share Link page /u/[username]", () => {
       expect(container.textContent).not.toMatch(/[Cc]ontribution|\bTown\b|Share Link|GitHub User|[Uu]sername|[Tt]ry again|[Ll]ook up/);
     }
 
-    test("shows the Town, its total, demo note, hint and copy button in Chinese", async () => {
+    test("shows the Town, its total, demo note, hint and both copy buttons in Chinese", async () => {
       const result = await createFakeContributionSource().getContributionCalendar("octocat");
       if (!result.ok) throw new Error("the fake source should give octocat a calendar");
 
@@ -179,6 +206,7 @@ describe("Share Link page /u/[username]", () => {
       expect(screen.getByText(zh.town.demoNote)).toBeDefined();
       expect(screen.getByText(zh.town.plotHint)).toBeDefined();
       expect(screen.getByRole("button", { name: zh.share.copy })).toBeDefined();
+      expect(screen.getByRole("button", { name: zh.readmeSnippet.copy })).toBeDefined();
       expectNoEnglish(container);
     });
 
@@ -206,6 +234,8 @@ describe("Share Link page /u/[username]", () => {
       expect(screen.getByRole("heading", { level: 1, name: title })).toBeDefined();
       expect(screen.getByText(body)).toBeDefined();
       expect(screen.getByRole("link", { name: zh.errors.backHome })).toBeDefined();
+      expect(screen.queryByRole("button", { name: zh.share.copy })).toBeNull();
+      expect(screen.queryByRole("button", { name: zh.readmeSnippet.copy })).toBeNull();
       expectNoEnglish(container);
     });
 
@@ -230,6 +260,7 @@ describe("Share Link page /u/[username]", () => {
 
       expect(screen.getByRole("img", { name: en.town.imageLabel("octocat") })).toBeDefined();
       expect(screen.getByRole("button", { name: en.share.copy })).toBeDefined();
+      expect(screen.getByRole("button", { name: en.readmeSnippet.copy })).toBeDefined();
     });
   });
 });
