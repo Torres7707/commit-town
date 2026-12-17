@@ -61,3 +61,11 @@ _Avoid_: grid, scene, model
 **Share Link**:
 The address that opens a given GitHub User's Town, in the form `/u/<username>`.
 _Avoid_: permalink, profile URL
+
+**Town Image**:
+The same Town as on the Share Link page, served on its own as a standalone SVG at `/u/<username>/town.svg`, so it can be embedded in a GitHub README. When it can't show a Town it shows a small error picture instead (ADR-0006).
+_Avoid_: badge, card, widget, embed
+
+**README Snippet**:
+The Markdown a GitHub User pastes into a README to show their Town Image, linking to their Share Link.
+_Avoid_: embed code, badge code
