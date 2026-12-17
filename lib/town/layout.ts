@@ -1,10 +1,17 @@
 import type { ContributionCalendar } from "./calendar";
+import { seedFrom } from "./seed";
 import { buildingTierFor } from "./tiers";
 
 /** Side of one Plot, in Town pixels. */
 export const PLOT_SIZE = 12;
 /** Margin around the whole Town, in Town pixels. */
 const MARGIN = 4;
+/** Width of a Road, in Town pixels. */
+const ROAD_WIDTH = 4;
+/** A Road runs between every group of this many weeks. */
+const WEEKS_PER_BLOCK = 4;
+/** How many looks each kind of Plot comes in. */
+export const VARIANTS = 4;
 
 const DAY_MS = 86_400_000;
 
@@ -69,29 +76,61 @@ export function layoutTown(calendar: ContributionCalendar): TownLayout {
     const time = utcMidnight(day.date);
     const week = Math.floor((time - firstSunday) / (7 * DAY_MS));
     const weekday = new Date(time).getUTCDay();
+    const seed = seedFrom(day.date);
     return {
       date: day.date,
       count: day.count,
       week,
       weekday,
-      x: MARGIN + week * PLOT_SIZE,
+      x: columnX(week),
       y: MARGIN + weekday * PLOT_SIZE,
-      content: contentFor(day.count),
-      variant: 0,
+      content: contentFor(day.count, seed),
+      variant: seed % VARIANTS,
     };
   });
 
-  const weeks = plots[plots.length - 1].week + 1;
+  const lastWeek = plots[plots.length - 1].week;
+  const streetsRight = columnX(lastWeek) + PLOT_SIZE;
+  const blocksTop = MARGIN;
+  const blocksBottom = MARGIN + 7 * PLOT_SIZE;
+
+  const roads: Road[] = [];
+  // A Road between each group of weeks…
+  for (let block = 1; block * WEEKS_PER_BLOCK <= lastWeek; block++) {
+    roads.push({
+      x: columnX(block * WEEKS_PER_BLOCK) - ROAD_WIDTH,
+      y: blocksTop,
+      width: ROAD_WIDTH,
+      height: blocksBottom - blocksTop,
+    });
+  }
+  // …all joined by one street along the bottom of the Town.
+  roads.push({
+    x: MARGIN,
+    y: blocksBottom,
+    width: streetsRight - MARGIN,
+    height: ROAD_WIDTH,
+  });
+
   return {
-    width: 2 * MARGIN + weeks * PLOT_SIZE,
-    height: 2 * MARGIN + 7 * PLOT_SIZE,
+    width: streetsRight + MARGIN,
+    height: blocksBottom + ROAD_WIDTH + MARGIN,
     plotSize: PLOT_SIZE,
     plots,
-    roads: [],
+    roads,
   };
 }
 
-function contentFor(count: number): PlotContent {
+/** Left edge of a week's column, leaving room for the Roads before it. */
+function columnX(week: number): number {
+  return MARGIN + week * PLOT_SIZE + Math.floor(week / WEEKS_PER_BLOCK) * ROAD_WIDTH;
+}
+
+function contentFor(count: number, seed: number): PlotContent {
   const tier = buildingTierFor(count);
-  return tier === null ? { kind: "grass", tree: false } : { kind: "building", tier };
+  if (tier === null) {
+    // About one Grass Plot in three grows a tree.
+    return { kind: "grass", tree: (seed >>> 8) % 3 === 0 };
+  }
+  return { kind: "building", tier };
 }
