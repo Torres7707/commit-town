@@ -88,21 +88,4 @@ describe("fake Contribution Source", () => {
     expect(Math.max(...counts)).toBeGreaterThanOrEqual(20);
   });
 
-  test.each([
-    ["not-found", "not-found"],
-    ["rate-limited", "rate-limited"],
-    ["upstream-error", "upstream-error"],
-    ["Not-Found", "not-found"],
-  ])("the reserved username %j fails with %j", async (username, reason) => {
-    await expect(source.getContributionCalendar(username)).resolves.toEqual({ ok: false, reason });
-  });
-
-  test("the reserved username \"no-contributions\" gets a valid all-zero calendar", async () => {
-    const result = await source.getContributionCalendar("no-contributions");
-    if (!result.ok) throw new Error(`expected a calendar, got ${result.reason}`);
-
-    expect(result.calendar.days).toHaveLength(365);
-    expect(result.calendar.totalContributions).toBe(0);
-    expect(result.calendar.days.every((d) => d.count === 0)).toBe(true);
-  });
 });

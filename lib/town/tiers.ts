@@ -1,4 +1,5 @@
-import type { BuildingTier } from "./layout";
+/** The size class of a Building, from a small cottage (1) to the landmark (5). */
+export type BuildingTier = 1 | 2 | 3 | 4 | 5;
 
 /**
  * The Building Tier table, the one place the thresholds live (spec #1).

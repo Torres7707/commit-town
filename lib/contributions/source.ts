@@ -14,8 +14,6 @@ export type ContributionResult =
 
 /** Where a Contribution Calendar comes from: GitHub itself, or a stand-in. */
 export type ContributionSource = {
-  /** `fake` sources return made-up calendars; the page says so. */
-  readonly kind: "github" | "fake";
   /**
    * Validate and normalise `username` (see `parseUsername`), then fetch its
    * calendar. Never throws for expected failures; returns them instead.

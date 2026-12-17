@@ -154,7 +154,3 @@ a:focus-visible {
   overflow-wrap: anywhere;
 }
 
-.actions {
-  display: flex;
-  gap: 1rem;
-}

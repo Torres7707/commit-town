@@ -29,7 +29,6 @@ describe("Share Link page /u/[username]", () => {
     const town = screen.getByRole("img", { name: en.town.imageLabel("octocat") });
     expect(town.querySelectorAll("svg [data-date]")).toHaveLength(result.calendar.days.length);
     expect(screen.getByRole("button", { name: en.share.copy })).toBeDefined();
-    expect(screen.getByText(en.town.fakeNotice)).toBeDefined();
   });
 
   test("shows a clear error instead of a Town for an invalid username", async () => {
@@ -41,16 +40,5 @@ describe("Share Link page /u/[username]", () => {
     expect(screen.getByText(en.errors.invalidUsername.body("octo_cat"))).toBeDefined();
     expect(screen.queryByRole("img")).toBeNull();
     expect(screen.getByRole("link", { name: en.errors.backHome }).getAttribute("href")).toBe("/");
-  });
-
-  test("shows the upstream error with a retry link", async () => {
-    await renderSharePage("upstream-error");
-
-    expect(
-      screen.getByRole("heading", { level: 1, name: en.errors.upstreamError.title }),
-    ).toBeDefined();
-    expect(
-      screen.getByRole("link", { name: en.errors.upstreamError.retry }).getAttribute("href"),
-    ).toBe("/u/upstream-error");
   });
 });

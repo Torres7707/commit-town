@@ -1,4 +1,4 @@
-import type { BuildingTier } from "./layout";
+import type { BuildingTier } from "./tiers";
 
 /**
  * Placeholder pixel art in an original warm, wood-toned style (ADR-0002).

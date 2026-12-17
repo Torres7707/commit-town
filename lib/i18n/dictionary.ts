@@ -12,7 +12,6 @@ export type Dictionary = {
     readonly imageLabel: (login: string) => string;
     readonly plotDetails: (date: string, count: number) => string;
     readonly plotHint: string;
-    readonly fakeNotice: string;
   };
   readonly share: {
     readonly copy: string;
@@ -21,9 +20,6 @@ export type Dictionary = {
   };
   readonly errors: {
     readonly invalidUsername: { readonly title: string; readonly body: (username: string) => string };
-    readonly notFound: { readonly title: string; readonly body: string };
-    readonly rateLimited: { readonly title: string; readonly body: string };
-    readonly upstreamError: { readonly title: string; readonly body: string; readonly retry: string };
     readonly backHome: string;
   };
 };

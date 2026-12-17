@@ -11,7 +11,7 @@ import type { ContributionSource } from "./source";
 
 /**
  * The Contribution Source the app uses. Until the GitHub source exists (#4),
- * this is always the fake one, and the page says the Town is made up.
+ * this is always the fake one.
  */
 export function getContributionSource(): ContributionSource {
   return createFakeContributionSource();

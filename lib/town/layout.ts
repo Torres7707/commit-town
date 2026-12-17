@@ -1,17 +1,17 @@
 import type { ContributionCalendar } from "./calendar";
 import { seedFrom } from "./seed";
-import { buildingTierFor } from "./tiers";
+import { buildingTierFor, type BuildingTier } from "./tiers";
 
 /** Side of one Plot, in Town pixels. */
-export const PLOT_SIZE = 12;
+const PLOT_SIZE = 12;
 /** Margin around the whole Town, in Town pixels. */
 const MARGIN = 4;
 /** Width of a Road, in Town pixels. */
 const ROAD_WIDTH = 4;
 /** A Road runs between every group of this many weeks. */
-const WEEKS_PER_BLOCK = 4;
+const WEEKS_PER_GROUP = 4;
 /** How many looks each kind of Plot comes in. */
-export const VARIANTS = 4;
+const VARIANTS = 4;
 
 const DAY_MS = 86_400_000;
 
@@ -38,9 +38,6 @@ export type Road = {
   readonly width: number;
   readonly height: number;
 };
-
-/** The size class of a Building, from a small cottage (1) to the landmark (5). */
-export type BuildingTier = 1 | 2 | 3 | 4 | 5;
 
 /** What stands on a Plot: grass (maybe with a tree) or a Building. */
 export type PlotContent =
@@ -90,31 +87,31 @@ export function layoutTown(calendar: ContributionCalendar): TownLayout {
   });
 
   const lastWeek = plots[plots.length - 1].week;
-  const streetsRight = columnX(lastWeek) + PLOT_SIZE;
-  const blocksTop = MARGIN;
-  const blocksBottom = MARGIN + 7 * PLOT_SIZE;
+  const plotsRight = columnX(lastWeek) + PLOT_SIZE;
+  const plotsTop = MARGIN;
+  const plotsBottom = MARGIN + 7 * PLOT_SIZE;
 
   const roads: Road[] = [];
   // A Road between each group of weeks…
-  for (let block = 1; block * WEEKS_PER_BLOCK <= lastWeek; block++) {
+  for (let group = 1; group * WEEKS_PER_GROUP <= lastWeek; group++) {
     roads.push({
-      x: columnX(block * WEEKS_PER_BLOCK) - ROAD_WIDTH,
-      y: blocksTop,
+      x: columnX(group * WEEKS_PER_GROUP) - ROAD_WIDTH,
+      y: plotsTop,
       width: ROAD_WIDTH,
-      height: blocksBottom - blocksTop,
+      height: plotsBottom - plotsTop,
     });
   }
-  // …all joined by one street along the bottom of the Town.
+  // …all joined by one Road along the bottom of the Town.
   roads.push({
     x: MARGIN,
-    y: blocksBottom,
-    width: streetsRight - MARGIN,
+    y: plotsBottom,
+    width: plotsRight - MARGIN,
     height: ROAD_WIDTH,
   });
 
   return {
-    width: streetsRight + MARGIN,
-    height: blocksBottom + ROAD_WIDTH + MARGIN,
+    width: plotsRight + MARGIN,
+    height: plotsBottom + ROAD_WIDTH + MARGIN,
     plotSize: PLOT_SIZE,
     plots,
     roads,
@@ -123,7 +120,7 @@ export function layoutTown(calendar: ContributionCalendar): TownLayout {
 
 /** Left edge of a week's column, leaving room for the Roads before it. */
 function columnX(week: number): number {
-  return MARGIN + week * PLOT_SIZE + Math.floor(week / WEEKS_PER_BLOCK) * ROAD_WIDTH;
+  return MARGIN + week * PLOT_SIZE + Math.floor(week / WEEKS_PER_GROUP) * ROAD_WIDTH;
 }
 
 function contentFor(count: number, seed: number): PlotContent {
