@@ -63,6 +63,6 @@ export function renderIconSvg(): string {
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${SIZE} ${SIZE}" width="${SIZE}" height="${SIZE}" shape-rendering="crispEdges">`,
     `<rect x="0" y="0" width="${SIZE}" height="${SIZE}" fill="${PALETTE.lawn}"/>`,
     canvas.toPaths(),
-    "</svg>\n",
+    "</svg>",
   ].join("");
 }

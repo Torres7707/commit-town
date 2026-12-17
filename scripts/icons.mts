@@ -94,7 +94,7 @@ function encodeIco(images: readonly { size: number; png: Buffer }[]): Buffer {
 }
 
 const grid = iconPixels();
-const app = join(import.meta.dirname, "..", "app");
+const appDir = join(import.meta.dirname, "..", "app");
 const files: [name: string, contents: string | Buffer][] = [
   ["icon.svg", renderIconSvg()],
   [
@@ -104,6 +104,6 @@ const files: [name: string, contents: string | Buffer][] = [
   ["apple-icon.png", encodePng(enlarge(grid, 11, 2), "rgb")],
 ];
 for (const [name, contents] of files) {
-  writeFileSync(join(app, name), contents);
+  writeFileSync(join(appDir, name), contents);
   console.log(`wrote app/${name} (${contents.length} bytes)`);
 }
