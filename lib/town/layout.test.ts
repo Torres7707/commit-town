@@ -49,29 +49,16 @@ describe("layoutTown", () => {
 });
 
 describe("layoutTown: what stands on each Plot", () => {
-  // Spec #1: 0 → Grass Plot; 1–2 → tier 1; 3–5 → 2; 6–9 → 3; 10–19 → 4; 20+ → 5.
-  const boundaries: ReadonlyArray<[count: number, tier: number | null]> = [
-    [0, null],
-    [1, 1],
-    [2, 1],
-    [3, 2],
-    [5, 2],
-    [6, 3],
-    [9, 3],
-    [10, 4],
-    [19, 4],
-    [20, 5],
-    [1000, 5],
-  ];
+  // ADR-0005: a day's Building Tier comes from where its Contribution Count
+  // sits among the same calendar's non-zero days. With n such days, `below`
+  // of them lower and `equal` of them the same, the tier is
+  // min(5, 1 + floor(5 × (2 × below + equal) / (2 × n))).
 
-  const tierOf = (count: number) => {
-    const [plot] = layoutTown(calendarFrom(START_WEDNESDAY, [count])).plots;
-    return plot.content.kind === "building" ? plot.content.tier : null;
-  };
-
-  test.each(boundaries)("a day with %i contributions gets tier %s", (count, tier) => {
-    expect(tierOf(count)).toBe(tier);
-  });
+  /** The Building Tier of every Plot, in date order, or `null` for a Grass Plot. */
+  const tiersOf = (counts: readonly number[]) =>
+    layoutTown(calendarFrom(START_WEDNESDAY, counts)).plots.map((plot) =>
+      plot.content.kind === "building" ? plot.content.tier : null,
+    );
 
   test("a Plot is a Grass Plot exactly when its Contribution Count is 0", () => {
     const counts = [0, 3, 0, 0, 1, 25, 0, 7];
@@ -82,13 +69,47 @@ describe("layoutTown: what stands on each Plot", () => {
     );
   });
 
-  test("a busier day never gets a lower Building Tier than a quieter one", () => {
-    let previous = 0;
-    for (let count = 0; count <= 60; count++) {
-      const tier = tierOf(count) ?? 0;
-      expect(tier).toBeGreaterThanOrEqual(previous);
-      previous = tier;
+  test("ranks each day among the calendar's non-zero days: 1, 1, 1, 2, 5 give tiers 2, 2, 2, 4, 5", () => {
+    // n = 5. Count 1: below 0, equal 3 → floor(15 / 10) = 1 → tier 2.
+    // Count 2: below 3, equal 1 → floor(35 / 10) = 3 → tier 4.
+    // Count 5: below 4, equal 1 → floor(45 / 10) = 4 → tier 5.
+    expect(tiersOf([1, 1, 1, 2, 5])).toEqual([2, 2, 2, 4, 5]);
+    // Grass Plots don't count towards n, wherever they fall.
+    expect(tiersOf([0, 5, 1, 0, 1, 2, 0, 1])).toEqual([null, 5, 2, null, 2, 4, null, 2]);
+  });
+
+  test("five days of 1 to 5 contributions get one of each tier", () => {
+    expect(tiersOf([3, 1, 5, 2, 4])).toEqual([3, 1, 5, 2, 4]);
+  });
+
+  test("within one calendar a busier day never gets a lower tier, and equal counts share a tier", () => {
+    const counts = Array.from({ length: 365 }, (_, i) => (i * 37 + (i >> 3) * 11) % 23);
+    const layout = layoutTown(calendarFrom(START_WEDNESDAY, counts));
+    const buildings = layout.plots.flatMap((plot) =>
+      plot.content.kind === "building" ? [{ count: plot.count, tier: plot.content.tier }] : [],
+    );
+    expect(new Set(buildings.map((b) => b.tier)).size).toBe(5);
+
+    for (const a of buildings) {
+      for (const b of buildings) {
+        if (a.count > b.count) expect(a.tier).toBeGreaterThanOrEqual(b.tier);
+        if (a.count === b.count) expect(a.tier).toBe(b.tier);
+      }
     }
+  });
+
+  test.each([1, 30])("a flat calendar where every active day has %i contributions is all tier 3", (count) => {
+    const counts = Array.from({ length: 60 }, (_, i) => (i % 3 === 0 ? 0 : count));
+    const tiers = tiersOf(counts).filter((tier) => tier !== null);
+
+    expect(tiers).toHaveLength(40);
+    expect(new Set(tiers)).toEqual(new Set([3]));
+  });
+
+  test.each([1, 1000])("a calendar whose only active day has %i contributions gives that Building tier 3", (count) => {
+    const counts = Array(30).fill(0);
+    counts[17] = count;
+    expect(tiersOf(counts)[17]).toBe(3);
   });
 
   test("an all-zero calendar gives an all-grass Town", () => {
@@ -96,6 +117,30 @@ describe("layoutTown: what stands on each Plot", () => {
 
     expect(layout.plots).toHaveLength(365);
     expect(layout.plots.every((p) => p.content.kind === "grass")).toBe(true);
+  });
+
+  test("a year of mostly 1–2 contributions a day still builds above tier 1", () => {
+    // 250 active days (120 × 1, 100 × 2, 20 × 3, 10 × 4) and 115 days off.
+    const active = [...Array(10).fill(4), ...Array(20).fill(3), ...Array(100).fill(2), ...Array(120).fill(1)];
+    const counts = Array.from({ length: 365 }, (_, i) => (i % 7 === 0 || i % 5 === 0 ? 0 : (active.pop() ?? 0)));
+    expect(active).toHaveLength(0);
+    const tierFor = new Map<number, number | null>();
+    tiersOf(counts).forEach((tier, i) => tierFor.set(counts[i], tier));
+
+    // n = 250. Count 1: below 0, equal 120 → floor(600 / 500) = 1 → tier 2.
+    // Count 2: below 120, equal 100 → floor(1700 / 500) = 3 → tier 4.
+    // Count 3: below 220, equal 20 → floor(2300 / 500) = 4 → tier 5.
+    // Count 4: below 240, equal 10 → floor(2450 / 500) = 4 → tier 5.
+    expect(Object.fromEntries(tierFor)).toEqual({ 0: null, 1: 2, 2: 4, 3: 5, 4: 5 });
+  });
+
+  test("the same count can get different tiers in different calendars", () => {
+    // 5 among [1, 5]: below 1, equal 1 → floor(15 / 4) = 3 → tier 4.
+    expect(tiersOf([1, 5])[1]).toBe(4);
+    // 5 among [5, 20]: below 0, equal 1 → floor(5 / 4) = 1 → tier 2.
+    expect(tiersOf([5, 20])[0]).toBe(2);
+    // 5 alone: tier 3.
+    expect(tiersOf([0, 5, 0])[1]).toBe(3);
   });
 });
 
