@@ -15,7 +15,7 @@ Read `GLOSSARY.md` for the project's vocabulary and `docs/adr/` for decisions al
 
 ## Commands
 
-Node.js 24.15 or later (CI uses the latest 24.x via `.nvmrc`), npm, and a committed `package-lock.json`. Install with `npm ci`.
+Node.js 24.x, 24.15 or later (`engines.node` is `^24.15.0`, so Vercel deploys the latest 24.x; CI uses the latest 24.x via `.nvmrc`, and a test keeps the two on the same major), npm, and a committed `package-lock.json`. Install with `npm ci`.
 
 - `npm run dev`: start the local dev server at http://localhost:3000.
 - `npm run build`: production build.
