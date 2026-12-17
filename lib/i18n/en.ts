@@ -20,6 +20,7 @@ export const en: Dictionary = {
     plotDetails: (date, count) =>
       `${date}: ${count.toLocaleString("en")} ${count === 1 ? "contribution" : "contributions"}`,
     plotHint: "Hover over or tap a Plot to see its day.",
+    demoNote: "Demo data: no GitHub token is set up, so this Town is made up, not this GitHub User's real year.",
   },
   share: {
     copy: "Copy Share Link",
@@ -31,6 +32,19 @@ export const en: Dictionary = {
       title: "Not a valid GitHub username",
       body: (username) =>
         `"${username}" can't be a GitHub username. Usernames have 1–39 letters, digits or single hyphens, and don't start or end with a hyphen.`,
+    },
+    notFound: {
+      title: "This GitHub user doesn't exist",
+      body: "No GitHub User has that username. Check the spelling and try again.",
+    },
+    rateLimited: {
+      title: "GitHub is rate limiting us",
+      body: "Too many Towns were looked up in a short time. Please try again later.",
+    },
+    upstream: {
+      title: "Couldn't reach GitHub",
+      body: "GitHub didn't answer as expected. This usually passes quickly.",
+      retry: "Try again",
     },
     backHome: "Look up another username",
   },
