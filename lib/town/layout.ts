@@ -3,15 +3,18 @@ import { seedFrom } from "./seed";
 import { buildingTierFor, type BuildingTier } from "./tiers";
 
 /** Side of one Plot, in Town pixels. */
-const PLOT_SIZE = 12;
+const PLOT_SIZE = 16;
 /** Margin around the whole Town, in Town pixels. */
-const MARGIN = 4;
+const MARGIN = 6;
 /** Width of a Road, in Town pixels. */
-const ROAD_WIDTH = 4;
+const ROAD_WIDTH = 6;
 /** A Road runs between every group of this many weeks. */
 const WEEKS_PER_GROUP = 4;
-/** How many looks each kind of Plot comes in. */
-const VARIANTS = 4;
+/**
+ * How many looks each kind of Plot comes in. The renderer reads the variant's
+ * bits: roof or foliage colour, which windows are lit, tree kind, flowers.
+ */
+const VARIANTS = 256;
 
 const DAY_MS = 86_400_000;
 

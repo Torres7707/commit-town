@@ -1,0 +1,198 @@
+import { describe, expect, test } from "vitest";
+import { layoutTown, renderTownSvg, type TownLayout } from ".";
+import { calendarFrom, consecutiveDates } from "./test-calendars";
+import { plotPixels, rasterize, shapeOf, type Raster } from "./test-raster";
+
+// Starts on a Wednesday: the first week is partial, like GitHub's.
+const START = "2025-12-17";
+
+/** Lay out and draw a calendar, and give back the picture of every Plot. */
+function draw(counts: readonly number[], start = START) {
+  const layout = layoutTown(calendarFrom(start, counts));
+  const raster = rasterize(renderTownSvg(layout));
+  return { layout, pixelsOf: (date: string) => plotPixels(raster, layout, date) };
+}
+
+/** Where two pictures of the same size differ. */
+function differing(a: Raster, b: Raster): [col: number, row: number][] {
+  const cells: [number, number][] = [];
+  a.forEach((line, row) =>
+    line.forEach((colour, col) => {
+      if (colour !== b[row][col]) cells.push([col, row]);
+    }),
+  );
+  return cells;
+}
+
+/** A picture with only the given cells kept. */
+function keep(pixels: Raster, cells: readonly [number, number][]): Raster {
+  const kept = new Set(cells.map(([c, r]) => `${c},${r}`));
+  return pixels.map((line, row) => line.map((colour, col) => (kept.has(`${col},${row}`) ? colour : null)));
+}
+
+/** Dates whose Grass Plot carries no tree, so a Building drawn there can be told from the land. */
+function treelessDates(layout: TownLayout, howMany: number): string[] {
+  return layout.plots
+    .filter((p) => p.content.kind === "grass" && !p.content.tree)
+    .slice(0, howMany)
+    .map((p) => p.date);
+}
+
+/** The most common colour in a picture: the plain lawn of a Grass Plot. */
+function lawnOf(pixels: Raster): string | null {
+  const counts = new Map<string | null, number>();
+  for (const colour of pixels.flat()) counts.set(colour, (counts.get(colour) ?? 0) + 1);
+  return [...counts].sort((a, b) => b[1] - a[1])[0][0];
+}
+
+/**
+ * What a Building adds to the picture: the pixels that change when the same
+ * date gets `count` contributions instead of none, leaving out any that just
+ * went back to plain lawn.
+ */
+function buildingOn(date: string, count: number): { cells: [number, number][]; pixels: Raster } {
+  const grass = draw([0], date).pixelsOf(date);
+  const built = draw([count], date).pixelsOf(date);
+  const lawn = lawnOf(grass);
+  const cells = differing(grass, built).filter(([col, row]) => built[row][col] !== lawn);
+  return { cells, pixels: keep(built, cells) };
+}
+
+const YEAR = 365;
+const quietYear = layoutTown(calendarFrom(START, Array(YEAR).fill(0)));
+
+describe("renderTownSvg: Building Tiers", () => {
+  // One count from each tier of the threshold table (spec #1).
+  const tierCounts = [1, 3, 6, 10, 20];
+
+  test("each Building Tier stands at least as tall and covers more ground than the one below", () => {
+    for (const date of treelessDates(quietYear, 12)) {
+      const buildings = tierCounts.map((count) => buildingOn(date, count).cells);
+      const heights = buildings.map((cells) => {
+        const rows = cells.map(([, row]) => row);
+        return Math.max(...rows) - Math.min(...rows) + 1;
+      });
+
+      for (let tier = 1; tier < buildings.length; tier++) {
+        expect(buildings[tier].length).toBeGreaterThan(buildings[tier - 1].length);
+        expect(heights[tier]).toBeGreaterThanOrEqual(heights[tier - 1]);
+      }
+      // The landmark clearly towers over the cottage.
+      expect(heights[4]).toBeGreaterThanOrEqual(heights[0] + 4);
+    }
+  });
+
+  test("every Building Tier has its own silhouette", () => {
+    const [date] = treelessDates(quietYear, 1);
+    const silhouettes = tierCounts.map((count) =>
+      shapeOf(buildingOn(date, count).pixels.map((line) => line.map((c) => (c === null ? null : "#")))),
+    );
+    expect(new Set(silhouettes).size).toBe(tierCounts.length);
+  });
+});
+
+describe("renderTownSvg: variation seeded by the Contribution Day", () => {
+  test("two different dates of the same Building Tier can look different", () => {
+    const counts = Array(30).fill(6);
+    const { pixelsOf } = draw(counts);
+    const looks = consecutiveDates(START, counts.length).map((date) => JSON.stringify(pixelsOf(date)));
+    expect(new Set(looks).size).toBeGreaterThan(1);
+  });
+
+  test("Buildings of one tier vary in more than roof colour, for example their windows", () => {
+    for (const count of [1, 3, 6, 10, 20]) {
+      const shapes = treelessDates(quietYear, 40).map((date) => shapeOf(buildingOn(date, count).pixels));
+      expect(new Set(shapes).size, `tier for count ${count}`).toBeGreaterThan(1);
+    }
+  });
+
+  test("the same date draws the same Plot in any calendar", () => {
+    const short = draw(Array(14).fill(7));
+    const long = draw(Array(40).fill(7), "2025-12-01");
+    for (const date of consecutiveDates(START, 14)) {
+      expect(long.pixelsOf(date)).toEqual(short.pixelsOf(date));
+    }
+  });
+});
+
+describe("renderTownSvg: Grass Plots", () => {
+  const { layout, pixelsOf } = draw(Array(YEAR).fill(0));
+  const grass = layout.plots.map((plot) => ({ plot, pixels: pixelsOf(plot.date) }));
+
+  /** The biggest patch of connected pixels that aren't the plain grass colour. */
+  function biggestPatch(pixels: Raster): { width: number; height: number } {
+    const lawn = lawnOf(pixels);
+    const seen = new Set<string>();
+    let best = { size: 0, width: 0, height: 0 };
+    pixels.forEach((line, row) =>
+      line.forEach((colour, col) => {
+        if (colour === lawn || seen.has(`${col},${row}`)) return;
+        const queue: [number, number][] = [[col, row]];
+        seen.add(`${col},${row}`);
+        const cells: [number, number][] = [];
+        while (queue.length > 0) {
+          const [c, r] = queue.pop() ?? [0, 0];
+          cells.push([c, r]);
+          for (const [nc, nr] of [[c + 1, r], [c - 1, r], [c, r + 1], [c, r - 1]]) {
+            const key = `${nc},${nr}`;
+            if (pixels[nr]?.[nc] === undefined || pixels[nr][nc] === lawn || seen.has(key)) continue;
+            seen.add(key);
+            queue.push([nc, nr]);
+          }
+        }
+        if (cells.length > best.size) {
+          const cols = cells.map(([c]) => c);
+          const rows = cells.map(([, r]) => r);
+          best = {
+            size: cells.length,
+            width: Math.max(...cols) - Math.min(...cols) + 1,
+            height: Math.max(...rows) - Math.min(...rows) + 1,
+          };
+        }
+      }),
+    );
+    return best;
+  }
+
+  test("grows more than one kind of tree", () => {
+    const trees = grass.filter(({ plot }) => plot.content.kind === "grass" && plot.content.tree);
+    const kinds = new Set(
+      trees.map(({ pixels }) => {
+        const { width, height } = biggestPatch(pixels);
+        return `${width}x${height}`;
+      }),
+    );
+    expect(kinds.size).toBeGreaterThan(1);
+  });
+
+  test("some treeless Grass Plots bloom with flowers: more colours than grass alone", () => {
+    const treeless = grass.filter(({ plot }) => plot.content.kind === "grass" && !plot.content.tree);
+    const colourful = treeless.filter(({ pixels }) => new Set(pixels.flat()).size > 2);
+    expect(colourful.length).toBeGreaterThan(0);
+    expect(colourful.length).toBeLessThan(treeless.length);
+  });
+});
+
+describe("renderTownSvg: Roads and size", () => {
+  test("Roads have a readable edge: their sides differ from their middle and from the grass", () => {
+    const layout = layoutTown(calendarFrom(START, Array(YEAR).fill(0)));
+    const raster = rasterize(renderTownSvg(layout));
+    const road = layout.roads.find((r) => r.height > r.width);
+    if (!road) throw new Error("expected a Road running between weeks");
+    const row = raster[road.y + Math.floor(road.height / 2)];
+    const edge = row[road.x];
+    const middle = row[road.x + Math.floor(road.width / 2)];
+    const plot = layout.plots[0];
+    const grassColour = raster[plot.y][plot.x];
+
+    expect(edge).not.toBe(middle);
+    expect(edge).not.toBe(grassColour);
+    expect(row[road.x + road.width - 1]).toBe(edge);
+  });
+
+  test("a busy full-year Town stays under 500 KB of SVG", () => {
+    const busy = Array.from({ length: YEAR }, (_, i) => [3, 8, 15, 30, 1, 12, 25][i % 7]);
+    const svg = renderTownSvg(layoutTown(calendarFrom(START, busy)));
+    expect(new TextEncoder().encode(svg).length).toBeLessThan(500_000);
+  });
+});

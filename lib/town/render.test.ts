@@ -29,10 +29,11 @@ describe("renderTownSvg", () => {
   });
 
   test("draws on an integer pixel grid", () => {
-    const shapes = Array.from(doc.querySelectorAll("rect, path"));
+    const shapes = Array.from(doc.querySelectorAll("rect, path, use"));
     expect(shapes.length).toBeGreaterThan(0);
     for (const el of shapes) {
       for (const name of ["x", "y", "width", "height"]) {
+        // Every coordinate attribute is a plain integer, never "1.5" or "2px".
         const value = el.getAttribute(name);
         if (value !== null) expect(Number.isInteger(Number(value))).toBe(true);
       }
@@ -44,7 +45,16 @@ describe("renderTownSvg", () => {
 
   test("contains no scripts, images, external references or fonts", () => {
     expect(doc.querySelectorAll("script, image, foreignObject, text, style")).toHaveLength(0);
-    expect(svg).not.toMatch(/href/i);
+    // The only references allowed point at an element inside this same SVG.
+    for (const el of Array.from(doc.querySelectorAll("*"))) {
+      for (const attr of Array.from(el.attributes)) {
+        if (!/href$/i.test(attr.name)) continue;
+        expect(attr.name).toBe("href");
+        expect(attr.value).toMatch(/^#[\w-]+$/);
+        expect(doc.getElementById(attr.value.slice(1))).not.toBeNull();
+      }
+    }
+    expect(svg).not.toMatch(/href="(?!#)/i);
     expect(svg).not.toMatch(/url\(/i);
     expect(svg).not.toMatch(/font/i);
     expect(svg).not.toMatch(/\bon[a-z]+=/i);
