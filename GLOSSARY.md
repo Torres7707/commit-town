@@ -41,7 +41,7 @@ What stands on a Plot whose Contribution Count is above zero. Its size comes fro
 _Avoid_: house (as the general term), structure
 
 **Building Tier**:
-The size class of a Building, from a small cottage up to the tallest building in town, chosen from the Contribution Count. More contributions never give a lower tier.
+The size class of a Building, from a small cottage (1) up to the tallest building in town (5), chosen by where the day's Contribution Count sits among the same GitHub User's other non-zero Contribution Days that year (ADR-0005). Within one Town, more contributions never give a lower tier and equal counts share a tier; tiers from different Towns can't be compared.
 _Avoid_: level, rank, quartile
 
 **Grass Plot**:
