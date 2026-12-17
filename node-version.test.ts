@@ -11,32 +11,24 @@ function readRepoFile(name: string): string {
   return readFileSync(join(import.meta.dirname, name), "utf8");
 }
 
-function enginesNode(manifest: unknown): unknown {
-  if (typeof manifest !== "object" || manifest === null || !("engines" in manifest)) return undefined;
-  const { engines } = manifest;
-  if (typeof engines !== "object" || engines === null || !("node" in engines)) return undefined;
-  return engines.node;
-}
-
-function lockRootPackage(lock: unknown): unknown {
-  if (typeof lock !== "object" || lock === null || !("packages" in lock)) return undefined;
-  const { packages } = lock;
-  if (typeof packages !== "object" || packages === null || !("" in packages)) return undefined;
-  return packages[""];
+/** `value[key]` when `value` is an object that has `key`, else undefined. */
+function property(value: unknown, key: string): unknown {
+  if (typeof value !== "object" || value === null || !(key in value)) return undefined;
+  return Object.getOwnPropertyDescriptor(value, key)?.value;
 }
 
 const nvmrc = readRepoFile(".nvmrc").trim();
-const packageJson: unknown = JSON.parse(readRepoFile("package.json"));
-const packageLock: unknown = JSON.parse(readRepoFile("package-lock.json"));
+const enginesNode = property(property(JSON.parse(readRepoFile("package.json")), "engines"), "node");
+const lockRoot = property(property(JSON.parse(readRepoFile("package-lock.json")), "packages"), "");
 
 test(".nvmrc names a Node.js major version", () => {
   expect(nvmrc).toMatch(/^\d+$/);
 });
 
 test("package.json engines.node is a caret range on the .nvmrc major, so Vercel deploys the Node.js that CI tests", () => {
-  expect(enginesNode(packageJson)).toMatch(new RegExp(`^\\^${nvmrc}\\.\\d+\\.\\d+$`));
+  expect(enginesNode).toMatch(new RegExp(`^\\^${nvmrc}\\.\\d+\\.\\d+$`));
 });
 
 test("package-lock.json records the same engines.node as package.json", () => {
-  expect(enginesNode(lockRootPackage(packageLock))).toBe(enginesNode(packageJson));
+  expect(property(property(lockRoot, "engines"), "node")).toBe(enginesNode);
 });
