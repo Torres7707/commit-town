@@ -21,7 +21,7 @@ export const zh: Dictionary = {
     imageLabel: (login) => `${login} 的小镇`,
     plotDetails: (date, count) => `${date}：${count.toLocaleString("zh-CN")} 次贡献`,
     plotHint: "将鼠标移到地块上或轻点地块，查看当天的贡献。",
-    demoNote: "演示数据：尚未配置 GitHub 令牌，这座小镇是随机生成的，并非这位 GitHub 用户真实的一年。",
+    demoNote: "演示数据：尚未配置 GitHub 令牌，这座小镇用的是虚构数据，并非这位 GitHub 用户真实的一年。",
   },
   share: {
     copy: "复制分享链接",
@@ -32,7 +32,7 @@ export const zh: Dictionary = {
     invalidUsername: {
       title: "不是有效的 GitHub 用户名",
       body: (username) =>
-        `“${username}”不可能是 GitHub 用户名。用户名由 1–39 个字母、数字或单个连字符组成，不能以连字符开头或结尾。`,
+        `“${username}”不是有效的 GitHub 用户名。用户名由 1–39 个字母、数字或单个连字符组成，不能以连字符开头或结尾。`,
     },
     notFound: {
       title: "这位 GitHub 用户不存在",
