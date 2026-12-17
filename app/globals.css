@@ -1,0 +1,160 @@
+:root {
+  --paper: #f6ecd9;
+  --ink: #3b2a1e;
+  --muted: #7a6450;
+  --wood: #b07a45;
+  --wood-dark: #8d5e34;
+  --error: #a8321f;
+  color-scheme: light;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: ui-rounded, system-ui, sans-serif;
+  line-height: 1.5;
+}
+
+a {
+  color: var(--wood-dark);
+}
+
+.page {
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: 2rem 1rem;
+}
+
+.page--home {
+  max-width: 36rem;
+  padding-top: 18vh;
+}
+
+h1 {
+  margin: 0 0 0.25rem;
+  font-size: clamp(1.75rem, 5vw, 2.5rem);
+}
+
+button,
+input {
+  font: inherit;
+}
+
+button {
+  padding: 0.5rem 1rem;
+  border: 2px solid var(--wood-dark);
+  border-radius: 0;
+  background: var(--wood);
+  color: #fff8ec;
+  cursor: pointer;
+}
+
+button:hover {
+  background: var(--wood-dark);
+}
+
+button:focus-visible,
+input:focus-visible,
+a:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.username-form {
+  margin-top: 1.5rem;
+}
+
+.username-form label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 0.25rem;
+}
+
+.username-form__row {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.username-form input {
+  flex: 1;
+  min-width: 0;
+  padding: 0.5rem;
+  border: 2px solid var(--wood-dark);
+  background: #fffaf1;
+  color: var(--ink);
+}
+
+.username-form input[aria-invalid="true"] {
+  border-color: var(--error);
+}
+
+.error-text {
+  color: var(--error);
+}
+
+.site-name {
+  margin: 0;
+  font-weight: 600;
+}
+
+.town-header p {
+  margin: 0;
+  color: var(--muted);
+}
+
+.notice {
+  margin: 1rem 0 0;
+  padding: 0.5rem 0.75rem;
+  border-left: 4px solid var(--wood);
+  background: #efe0c4;
+}
+
+.town {
+  margin: 1.5rem 0 0;
+}
+
+/* The Town fits the page, and scrolls sideways on narrow screens. */
+.town__scroll {
+  overflow-x: auto;
+  border: 4px solid var(--wood-dark);
+}
+
+.town__scroll svg {
+  display: block;
+  width: 100%;
+  min-width: 48rem;
+  height: auto;
+  image-rendering: pixelated;
+}
+
+.town__details {
+  min-height: 1.5em;
+  margin-top: 0.5rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.share {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+
+.share__status {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.actions {
+  display: flex;
+  gap: 1rem;
+}

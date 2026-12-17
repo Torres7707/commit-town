@@ -1,8 +1,13 @@
+import { getDictionary } from "@/lib/i18n";
+import { UsernameForm } from "./username-form";
+
 export default function Home() {
+  const t = getDictionary();
   return (
-    <main>
-      <h1>commit-town</h1>
-      <p>A GitHub User&apos;s past year of contributions, grown into a pixel Town. Coming soon.</p>
+    <main className="page page--home">
+      <h1>{t.site.name}</h1>
+      <p>{t.site.tagline}</p>
+      <UsernameForm />
     </main>
   );
 }

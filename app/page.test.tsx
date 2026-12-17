@@ -1,10 +1,14 @@
 import { render, screen } from "@testing-library/react";
-import { expect, test } from "vitest";
+import { expect, test, vi } from "vitest";
+import { en } from "@/lib/i18n/en";
 import Home from "./page";
 
-test("home page shows the commit-town heading", () => {
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
+
+test("home page shows the commit-town heading and the username form", () => {
   render(<Home />);
   expect(
     screen.getByRole("heading", { level: 1, name: "commit-town" }),
   ).toBeDefined();
+  expect(screen.getByLabelText(en.form.label)).toBeDefined();
 });
