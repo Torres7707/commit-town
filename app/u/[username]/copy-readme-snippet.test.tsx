@@ -13,6 +13,12 @@ function stubClipboard(writeText: (text: string) => Promise<void>) {
   vi.stubGlobal("navigator", { ...navigator, clipboard: { writeText } });
 }
 
+/** The README Snippet for octocat's Town, with `label` as its alt text. */
+function expectedSnippet(label: string) {
+  const origin = window.location.origin;
+  return `[![${label}](${origin}/u/octocat/town.svg)](${origin}/u/octocat)`;
+}
+
 async function clickCopy(name: string) {
   await act(async () => {
     fireEvent.click(screen.getByRole("button", { name }));
@@ -52,12 +58,10 @@ describe("CopyReadmeSnippet", () => {
 
     await clickCopy(en.readmeSnippet.copy);
 
-    const origin = window.location.origin;
-    const snippet = `[![octocat's Town](${origin}/u/octocat/town.svg)](${origin}/u/octocat)`;
     const status = screen.getByRole("status");
     expect(status.textContent).toContain(en.readmeSnippet.copyFailed);
     expect(status.textContent).not.toContain(en.readmeSnippet.copied);
-    expect(screen.getByText(snippet).tagName).toBe("CODE");
+    expect(screen.getByText(expectedSnippet("octocat's Town")).tagName).toBe("CODE");
   });
 
   test("shows the README Snippet when there is no clipboard at all", async () => {
@@ -66,10 +70,7 @@ describe("CopyReadmeSnippet", () => {
 
     await clickCopy(en.readmeSnippet.copy);
 
-    const origin = window.location.origin;
-    expect(
-      screen.getByText(`[![octocat's Town](${origin}/u/octocat/town.svg)](${origin}/u/octocat)`),
-    ).toBeDefined();
+    expect(screen.getByText(expectedSnippet("octocat's Town"))).toBeDefined();
   });
 
   describe("for a Chinese visitor", () => {
@@ -80,10 +81,7 @@ describe("CopyReadmeSnippet", () => {
 
       await clickCopy(zh.readmeSnippet.copy);
 
-      const origin = window.location.origin;
-      expect(writeText).toHaveBeenCalledWith(
-        `[![octocat 的小镇](${origin}/u/octocat/town.svg)](${origin}/u/octocat)`,
-      );
+      expect(writeText).toHaveBeenCalledWith(expectedSnippet("octocat 的小镇"));
       expect(screen.getByRole("status").textContent).toBe(zh.readmeSnippet.copied);
     });
 
@@ -96,6 +94,7 @@ describe("CopyReadmeSnippet", () => {
       await clickCopy(zh.readmeSnippet.copy);
 
       expect(screen.getByRole("status").textContent).toContain(zh.readmeSnippet.copyFailed);
+      expect(screen.getByText(expectedSnippet("octocat 的小镇")).tagName).toBe("CODE");
     });
   });
 });

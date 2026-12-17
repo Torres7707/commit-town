@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { createFakeContributionSource } from "@/lib/contributions";
 import torvalds from "@/lib/contributions/fixtures/github/user-torvalds.json";
 import octocat from "@/lib/contributions/fixtures/github/user-octocat-no-contributions.json";
+import type { Dictionary } from "@/lib/i18n";
 import { en } from "@/lib/i18n/en";
 import { setRequest } from "@/lib/i18n/test-request";
 import { zh } from "@/lib/i18n/zh";
@@ -39,9 +40,9 @@ async function renderSharePage(username: string) {
 }
 
 /** Error states have no Town, so nothing to copy a Share Link or README Snippet for. */
-function expectNoCopyButtons() {
-  expect(screen.queryByRole("button", { name: en.share.copy })).toBeNull();
-  expect(screen.queryByRole("button", { name: en.readmeSnippet.copy })).toBeNull();
+function expectNoCopyButtons(t: Dictionary = en) {
+  expect(screen.queryByRole("button", { name: t.share.copy })).toBeNull();
+  expect(screen.queryByRole("button", { name: t.readmeSnippet.copy })).toBeNull();
 }
 
 /** Use the GitHub source, answering every GraphQL call with `body`. */
@@ -234,8 +235,7 @@ describe("Share Link page /u/[username]", () => {
       expect(screen.getByRole("heading", { level: 1, name: title })).toBeDefined();
       expect(screen.getByText(body)).toBeDefined();
       expect(screen.getByRole("link", { name: zh.errors.backHome })).toBeDefined();
-      expect(screen.queryByRole("button", { name: zh.share.copy })).toBeNull();
-      expect(screen.queryByRole("button", { name: zh.readmeSnippet.copy })).toBeNull();
+      expectNoCopyButtons(zh);
       expectNoEnglish(container);
     });
 
