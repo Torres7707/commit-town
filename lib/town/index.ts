@@ -1,0 +1,7 @@
+/**
+ * The town module: Contribution Calendar → Town Layout → standalone SVG.
+ * Pure: no React, DOM, Next.js or network (ADR-0002).
+ */
+export type { ContributionCalendar, ContributionDay } from "./calendar";
+export { layoutTown } from "./layout";
+export type { Plot, TownLayout } from "./layout";
