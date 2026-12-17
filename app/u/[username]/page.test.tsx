@@ -41,4 +41,24 @@ describe("Share Link page /u/[username]", () => {
     expect(screen.queryByRole("img")).toBeNull();
     expect(screen.getByRole("link", { name: en.errors.backHome }).getAttribute("href")).toBe("/");
   });
+
+  test("opens a Share Link with a leading @, as the browser sends it percent-encoded", async () => {
+    await renderSharePage("%40octocat");
+
+    expect(screen.getByRole("heading", { level: 1, name: "octocat" })).toBeDefined();
+  });
+
+  test("names the username as typed, not percent-encoded, when it is invalid", async () => {
+    await renderSharePage("%E7%AB%A0%E9%B1%BC");
+
+    expect(screen.getByText(en.errors.invalidUsername.body("章鱼"))).toBeDefined();
+  });
+
+  test("treats a malformed percent-encoding as an invalid username, not a crash", async () => {
+    await renderSharePage("%E7%AB");
+
+    expect(
+      screen.getByRole("heading", { level: 1, name: en.errors.invalidUsername.title }),
+    ).toBeDefined();
+  });
 });
